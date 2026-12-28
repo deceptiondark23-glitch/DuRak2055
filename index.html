@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Неон Дурак</title>
+<meta name="claude:search" content="Карткова гра «Дурак» (підкидний і переводний, 24, 36 або 52 карти) проти бота в неоновому кіберпанк-стилі. Гравець ходить, відбивається, підкидає карти натисканням. Durak card game, cyberpunk.">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#00f0ff;--m:#ff2bd6;--y:#fcee0a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Exo 2',sans-serif;color:#e8f6ff;background:#07040f;min-height:100vh;overflow-x:hidden}
+#city{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.info,#msg,details{background:#07040fb8;border-radius:6px;padding-inline:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+<style>
+main{position:relative;max-width:720px;margin:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:20px 'Russo One',sans-serif;letter-spacing:2px;color:var(--c);text-shadow:0 0 12px var(--c),3px 0 var(--m)}
+button{font:700 15px 'Exo 2',sans-serif;background:#0d0a1d;color:var(--y);border:1px solid var(--y);padding:9px 18px;cursor:pointer;box-shadow:0 0 10px #fcee0a55;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+[hidden]{display:none!important}
+.screen{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:20px;text-align:center}
+.screen h2{font:40px 'Russo One',sans-serif;color:var(--c);text-shadow:0 0 16px var(--c),4px 0 var(--m);margin-bottom:16px}
+.screen h3{font:26px 'Russo One',sans-serif;color:var(--c);text-shadow:0 0 12px var(--c)}
+.screen>button{width:min(280px,100%);font-size:19px;padding:14px}
+.screen p{font-size:13px;background:#07040fb8;padding:4px 10px;border-radius:6px}
+.screen #modes{width:min(320px,100%);grid-template-columns:1fr;text-align:left}
+header button{padding:8px 11px;font-size:13px}
+h1{white-space:nowrap}
+#link{width:min(320px,100%);padding:8px;background:#0d0a1d;color:#e8f6ff;border:1px solid var(--c)}
+button:focus-visible{outline:2px solid var(--c)}
+.info{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-block:1px solid #00f0ff55;padding:6px 0;gap:8px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:92px}
+#bot{min-height:60px}
+#table{flex:1;min-height:150px;align-content:center;gap:14px}
+.card{width:62px;height:90px;flex:none;border:2px solid currentColor;border-radius:8px;background:linear-gradient(160deg,#1a1233,#090614);box-shadow:0 0 10px currentColor;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font:20px 'Russo One',sans-serif;clip-path:none}
+button.card{color:inherit;border-color:currentColor;padding:4px 6px;box-shadow:0 0 8px currentColor;clip-path:none}
+.card i{font-style:normal;font-size:30px;align-self:flex-end;line-height:1}
+.card.fig{padding:3px 4px;font-size:15px;line-height:1.1}
+button.card.fig{padding:3px 4px}
+.fig span{align-self:flex-start;white-space:nowrap}.fig small{font-size:14px}
+.fig svg{width:100%;height:64px;display:block}
+.card.s0{color:var(--c)}.card.s1{color:var(--m)}.card.s2{color:var(--y)}.card.s3{color:#39ff88}
+.card.tr{background:linear-gradient(160deg,#4a1650,#140a2a)}
+#me .card{transition:transform .15s}
+#me .card.ok{transform:translateY(-8px)}
+#me .card:not(.ok){opacity:.5;cursor:default}
+.back{width:34px;height:52px;border:1px solid var(--m);border-radius:5px;background:repeating-linear-gradient(45deg,#220b33 0 5px,#ff2bd655 5px 7px);box-shadow:0 0 6px var(--m)}
+.pair{position:relative;width:80px;height:112px}
+.pair .card{position:absolute}
+.pair .card+.card{left:18px;top:22px;transform:rotate(8deg)}
+#msg{text-align:center;font-weight:700;color:var(--c);min-height:22px}
+#acts{display:flex;justify-content:center;gap:10px;min-height:40px}
+details{font-size:13px;color:#aab}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#modes label{font-size:11px;color:var(--c);display:flex;flex-direction:column}
+#modes select{font:700 13px 'Exo 2',sans-serif;background:#0d0a1d;color:#e8f6ff;border:1px solid #00f0ff88;padding:5px}
+@media(min-width:600px){#modes{grid-template-columns:repeat(4,1fr)}}
+.card.aim{cursor:pointer;outline:3px dashed #fff;outline-offset:3px}
+#me .card.sel{transform:translateY(-16px);outline:2px solid #fff}
+</style>
+<section id="menu" class="screen">
+<h2>НЕОН ДУРАК</h2>
+<button id="go-play">ГРАТИ</button>
+<button id="go-mp">МУЛЬТИПЛЕЄР</button>
+<button id="go-set">НАЛАШТУВАННЯ</button>
+<button id="go-exit">ВИХІД</button>
+
+</section>
+<section id="lobby" class="screen" hidden>
+<h3>МУЛЬТИПЛЕЄР</h3>
+<p id="net" aria-live="polite"></p>
+<input id="link" readonly hidden aria-label="Посилання для друга">
+<button id="mk">Грати з другом по силці</button>
+<button id="share" hidden>Надіслати силку</button>
+<button id="local">Удвох на одному телефоні</button>
+<button class="back-menu">Назад</button>
+</section>
+<section id="settings" class="screen" hidden>
+<h3>НАЛАШТУВАННЯ</h3>
+<div id="modes">
+<label>Гра<select id="m-type"><option value="pod">Підкидний</option><option value="per">Переводний</option></select></label>
+<label>Колода<select id="m-deck"><option value="24">24 карти</option><option value="36">36 карт</option><option value="52">52 карти</option></select></label>
+<label>Козир<select id="m-trump"><option value="std">Звичайний</option><option value="chaos">Хаос: щокону новий</option><option value="none">Без козиря</option></select></label>
+<label>Бот<select id="m-bot"><option value="easy">Легкий</option><option value="mid">Середній</option><option value="hard">Складний</option></select></label>
+</div>
+<p>Нові налаштування діють із наступної партії</p>
+<button class="back-menu">Назад</button>
+</section>
+<section id="exit" class="screen" hidden>
+<h3>ДО ЗУСТРІЧІ!</h3>
+<p>Щоб вийти зовсім, закрий цю вкладку</p>
+<button class="back-menu">Повернутися в меню</button>
+</section>
+<section id="pass" class="screen" hidden>
+<h3 id="passt"></h3>
+<p>Суперник, не підглядай</p>
+<button id="ready">Показати карти</button>
+<button class="back-menu">Меню</button>
+</section>
+<main hidden>
+<header><h1>НЕОН ДУРАК</h1><span><button class="back-menu">Меню</button> <button id="new">Нова гра</button></span></header>
+<div class="info"><span id="botn"></span><span id="deck"></span><span id="trump"></span></div>
+<div class="row" id="bot" aria-label="Карти бота"></div>
+<div class="row" id="table" aria-label="Стіл"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="acts"></div>
+<div class="row" id="me" aria-label="Твої карти"></div>
+<details><summary>Правила та режими</summary>Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. Хто залишився з картами, коли колода порожня, той дурень.<br>Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.<br>Хаос: козирна масть змінюється після кожного кону.</details>
+</main>
+<script id="engine">
+const SUITS=['♠','♥','♦','♣'],R={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'Т'};
+let S,CFG={type:'pod',deck:52,trump:'std',bot:'mid'};
+function deal(){
+  const cfg={...CFG},d=[],min={24:9,36:6,52:2}[cfg.deck];
+  for(let s=0;s<4;s++)for(let r=min;r<=14;r++)d.push({s,r});
+  for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+  const hands=[d.splice(0,6),d.splice(0,6)],trump=cfg.trump==='none'?-1:d[0].s; // d[0] — нижня карта
+  const low=h=>Math.min(99,...h.filter(c=>c.s===trump).map(c=>c.r));
+  const a=low(hands[0]),b=low(hands[1]),att=a===b?(Math.random()<.5?0:1):b<a?1:0;
+  S={cfg,deck:d,hands,trump,trumpCard:d[0],table:[],att,taking:false,limit:6,over:null,note:''};
+}
+const open=()=>S.table.find(p=>!p.d);
+const actor=()=>!S.taking&&open()?1-S.att:S.att;
+const beats=(a,b)=>a.s===b.s?a.r>b.r:a.s===S.trump;
+const targets=c=>S.table.filter(x=>!x.d&&beats(c,x.a));
+// переведення: ще нічого не побито, той самий номінал, суперникові вистачить карт
+const canMove=c=>S.cfg.type==='per'&&!S.taking&&S.table.length>0&&S.table.every(x=>!x.d)&&c.r===S.table[0].a.r&&S.hands[S.att].length>S.table.length&&S.table.length<6;
+function legal(p){
+  if(S.over!==null||p!==actor())return[];
+  const h=S.hands[p];
+  if(p!==S.att)return h.filter(c=>targets(c).length||canMove(c));
+  if(!S.table.length)return h;
+  if(S.table.length>=S.limit)return[];
+  const ranks=new Set(S.table.flatMap(x=>x.d?[x.a.r,x.d.r]:[x.a.r]));
+  return h.filter(c=>ranks.has(c.r));
+}
+function play(p,c,how,target){
+  if(!legal(p).includes(c))return false;
+  const def=p!==S.att,move=def&&(how==='move'||!targets(c).length);
+  if(move&&!canMove(c))return false;
+  const t=def&&!move?target||targets(c).sort((x,y)=>y.a.r-x.a.r)[0]:null;
+  S.hands[p].splice(S.hands[p].indexOf(c),1);
+  S.note='';
+  if(move){S.table.push({a:c,d:null});S.att=p;S.limit=Math.min(6,S.hands[1-p].length);S.note=p&&!S.mp?'Бот перевів!':'Переведено!'}
+  else if(def)t.d=c;
+  else{if(!S.table.length)S.limit=Math.min(6,S.hands[1-p].length);S.table.push({a:c,d:null})}
+  check();return true;
+}
+function take(){S.taking=true}
+function endRound(){
+  const a=S.att,d=1-a,took=S.taking;
+  if(took)S.hands[d].push(...S.table.flatMap(x=>x.d?[x.a,x.d]:[x.a]));
+  S.table=[];S.taking=false;
+  for(const p of[a,d])while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop());
+  if(!took)S.att=d;
+  if(S.cfg.trump==='chaos')S.trump=Math.random()*4|0;
+  S.note=took?(S.mp?`Гравець ${d+1} забрав карти`:d?'Бот забрав карти':'Ти забрав карти'):'Бито!';
+  check();
+}
+function check(){
+  if(S.deck.length)return;
+  const [a,b]=S.hands.map(h=>h.length);
+  // кінець: комусь нема чим грати і кону не лишилося незакритим
+  if(S.taking||(a&&b))return;
+  if(open()){ if(S.hands[1-S.att].length)return; }
+  S.over=!a&&!b?'draw':!a?0:1; // переможець
+}
+function botMove(p){
+  const lvl=S.cfg.bot,cost=c=>c.r+(c.s===S.trump?20:0);
+  const opts=legal(p).slice().sort((x,y)=>cost(x)-cost(y));
+  const rand=()=>opts[Math.random()*opts.length|0];
+  if(p!==S.att){
+    if(!opts.length)return take();
+    if(lvl==='easy')return void play(p,rand());
+    const m=opts.find(c=>canMove(c)&&c.s!==S.trump);
+    if(m)return void play(p,m,'move');
+    const c=opts[0];
+    if(S.deck.length>(lvl==='hard'?6:8)&&cost(c)>(lvl==='hard'?31:30))return take();
+    return void play(p,c);
+  }
+  if(!S.table.length){
+    let c=lvl==='easy'?rand():opts[0];
+    if(lvl==='hard'){ // спершу парні некозирні, щоб було що підкинути
+      const pair=opts.find(a=>a.s!==S.trump&&a.r<12&&opts.some(b=>b!==a&&b.r===a.r));
+      if(pair)c=pair;
+    }
+    return void play(p,c);
+  }
+  if(lvl==='easy'){if(opts.length&&Math.random()<.5)return void play(p,rand());return endRound()}
+  const c=opts[0];
+  if(c&&(!S.deck.length||c.s!==S.trump))return void play(p,c);
+  endRound();
+}
+</script>
+<script>
+const $=i=>document.getElementById(i);let timer,sel=null,screen='menu',me=0;
+const body='<path d="M5 56c2-11 9-14 20-14s18 3 20 14z" fill="#2a2150" stroke="currentColor"/><path d="M19 44l6 8 6-8" fill="none" stroke="#fff"/>';
+const head='<path d="M15 20q0-11 10-11t10 11v9q-3 11-10 12-7-1-10-12z" fill="#c9d6f2"/>';
+const ART={
+// валет: хакер з візором і гарнітурою
+11:body+head+'<path d="M13 23q-3-18 14-18 11 1 11 12l-7-6-3 6-4-5-8 6z" fill="currentColor"/><path d="M14 22h22l-2 7H16z" fill="#090614" stroke="currentColor"/><path d="M18 25.500h9" stroke="#fff" stroke-width="2"/><path d="M13 24v9l8 3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="22" width="5" height="9" rx="2" fill="currentColor"/><path d="M22 35h6" stroke="#2a2150" stroke-width="1.500"/>',
+// дама: неонова корона-ореол і довге волосся
+12:'<circle cx="25" cy="22" r="20" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><path d="M11 45Q6 8 25 7t14 38l-8-5H19z" fill="currentColor" opacity=".8"/>'+body+head+'<path d="M15 22q9-2 14-11 1 8 7 11-1-15-11-15T15 22z" fill="currentColor"/><path d="M17 10l2-8 3 6 3-8 3 8 3-6 2 8" fill="none" stroke="#fff" stroke-width="1.500"/><path d="M18 25l5-1m4 0 5 1" stroke="#090614" stroke-width="2"/><path d="M22 34q3 2 6 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 27v5l-3 3" fill="none" stroke="currentColor"/><circle cx="14" cy="32" r="2" fill="#fff"/>',
+// король: голографічна корона, кібероко і металева борода
+13:body+head+'<path d="M13 16L11 2l8 7 6-9 6 9 8-7-2 14z" fill="currentColor"/><circle cx="25" cy="11" r="2" fill="#fff"/><path d="M15 29l5 3h10l5-3q-1 16-10 17-9-1-10-17z" fill="#6b739c" stroke="currentColor"/><path d="M21 36v6m4-6v8m4-8v6" stroke="#090614"/><path d="M17 23h6" stroke="#090614" stroke-width="2.500"/><circle cx="30" cy="23" r="4" fill="#090614" stroke="currentColor" stroke-width="1.500"/><circle cx="30" cy="23" r="1.500" fill="#fff"/><path d="M34 23h3v8" fill="none" stroke="currentColor"/>',
+// туз: енергетичне ядро
+14:'<g fill="none" stroke="currentColor"><ellipse cx="25" cy="28" rx="23" ry="9"/><ellipse cx="25" cy="28" rx="23" ry="9" transform="rotate(60 25 28)"/><ellipse cx="25" cy="28" rx="23" ry="9" transform="rotate(-60 25 28)"/></g><path d="M25 14l12 7v14l-12 7-12-7V21z" fill="#090614" stroke="#fff" stroke-width="1.500"/>'};
+const face=(c,tag='div')=>{const e=document.createElement(tag);e.className=`card s${c.s}${c.s===S.trump?' tr':''}`;e.innerHTML=`<span>${R[c.r]}</span><i>${SUITS[c.s]}</i>`;if(ART[c.r]){
+    e.classList.add('fig');
+    const pip=c.r===14?`<text x="25" y="34" text-anchor="middle" font-size="18" fill="currentColor">${SUITS[c.s]}</text>`:'';
+    e.innerHTML=`<span>${R[c.r]} <small>${SUITS[c.s]}</small></span><svg viewBox="0 0 50 56" aria-hidden="true">${ART[c.r]}${pip}</svg>`;
+  }
+  e.setAttribute('aria-label',R[c.r]+SUITS[c.s]);return e};
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('acts').append(b)};
+function render(){
+  clearTimeout(timer);
+  const curtain=screen==='game'&&S.mp&&!S.online&&S.over===null&&S.seen!==actor();
+  for(const id of['menu','settings','exit','lobby'])$(id).hidden=screen!==id;
+  $('pass').hidden=!curtain;document.querySelector('main').hidden=screen!=='game'||curtain;
+  if(screen!=='game')return;
+  if(curtain){sel=null;$('passt').textContent=`Передай телефон: Гравець ${actor()+1}`;$('me').replaceChildren();return}
+  me=S.online?(guest?1:0):S.mp?(S.over===null?actor():S.seen):0;
+  $('new').hidden=guest;
+    if(sel&&!legal(me).includes(sel))sel=null;
+  $('botn').textContent=`${S.online?'ДРУГ':S.mp?'ГРАВЕЦЬ '+(2-me):'БОТ «ГЛІТЧ»'}: ${S.hands[1-me].length}`;
+  $('deck').textContent=`Колода: ${S.deck.length}`;
+  $('trump').textContent=S.trump<0?'Без козиря':'Козир: '+(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump];
+  $('bot').replaceChildren(...S.hands[1-me].map(()=>Object.assign(document.createElement('div'),{className:'back'})));
+  $('table').replaceChildren(...S.table.map(p=>{const w=document.createElement('div');w.className='pair';const bottom=face(p.a);w.append(bottom);
+    if(sel&&!p.d&&beats(sel,p.a)){bottom.classList.add('aim');bottom.setAttribute('role','button');bottom.tabIndex=0;
+      bottom.onclick=()=>{const c=sel;sel=null;act({t:'play',c,how:'beat',ti:S.table.indexOf(p)});render()};bottom.onkeydown=e=>{if(e.key==='Enter')bottom.onclick()}}if(p.d)w.append(face(p.d));return w}));
+  const ok=legal(me);
+  $('me').replaceChildren(...S.hands[me].slice().sort((a,b)=>(a.s===S.trump)-(b.s===S.trump)||a.r-b.r||a.s-b.s).map(c=>{
+    const e=face(c,'button');if(ok.includes(c)){e.classList.add('ok');if(c===sel)e.classList.add('sel');
+      e.onclick=()=>{ // кілька варіантів — даємо обрати
+        if(S.att!==me&&targets(c).length+(canMove(c)?1:0)>1)sel=sel===c?null:c;else{sel=null;act({t:'play',c})}
+        render()}}else e.disabled=true;return e}));
+  $('acts').replaceChildren();
+  let m;
+  if(S.over!==null)m=S.over==='draw'?'Нічия. Система зависла.':S.online?(S.over===me?'ПЕРЕМОГА!':'ДУРЕНЬ! Друг переміг.'):S.mp?`Переміг Гравець ${S.over+1}!`:S.over===0?'ПЕРЕМОГА! Дурень — бот.':'ДУРЕНЬ! Бот зламав тебе.';
+  else if(S.online&&actor()!==me){m=S.taking?'Друг забирає…':'Хід друга…'}
+  else if(!S.mp&&actor()===1){m=S.taking?'Бот забирає…':'Бот думає…';timer=setTimeout(()=>{botMove(1);render()},800)}
+  else if(S.att===me){
+    if(!S.table.length)m='Твій хід';
+    else{m=S.taking?'Суперник бере — можеш підкинути':'Підкинь або завершуй';btn(S.taking?'Віддати':'Бито',()=>{act({t:'end'})})}
+  }else{m='Відбивайся!';
+    if(sel){m=targets(sel).length?'Натисни карту на столі, щоб побити':'';if(canMove(sel))btn('Перевести',()=>{const c=sel;sel=null;act({t:'play',c,how:'move'});render()})}
+    btn('Беру',()=>{sel=null;act({t:'take'})})}
+  $('msg').textContent=(S.mp&&!S.online&&S.over===null?`Гравець ${me+1} · `:'')+(S.note?`${S.note} · ${m}`:m);
+}
+const KEYS=['type','deck','trump','bot'];
+const syncModes=()=>KEYS.forEach(k=>$('m-'+k).value=CFG[k]);
+KEYS.forEach(k=>$('m-'+k).onchange=e=>{CFG[k]=k==='deck'?+e.target.value:e.target.value});
+const fresh=mp=>{sel=null;deal();S.mp=mp;S.seen=null};
+const go=name=>{screen=name;sel=null;render();scrollTo(0,0)};
+const begin=mp=>{ // продовжуємо незакінчену партію з тими самими налаштуваннями
+  if(!S||S.over!==null||!!S.mp!==mp||KEYS.some(k=>S.cfg[k]!==CFG[k]))fresh(mp);
+  if(mp)S.seen=null;go('game')};
+$('go-play').onclick=()=>{drop();begin(false)};
+$('go-mp').onclick=()=>go('lobby');
+$('local').onclick=()=>{drop();begin(true)};
+$('go-set').onclick=()=>go('settings');
+$('go-exit').onclick=()=>go('exit');
+$('ready').onclick=()=>{S.seen=actor();render()};
+document.querySelectorAll('.back-menu').forEach(b=>b.onclick=()=>go('menu'));
+$('new').onclick=()=>{if(S.online){hostDeal()}else{fresh(!!S.mp);render()}};
+function start(d){if(d&&d.S&&d.S.cfg){S=d.S;CFG=d.CFG||{...S.cfg};screen=d.screen||'menu'}else deal();syncModes();render()}
+// ---- мережа: хост веде гру, гість надсилає лише свої дії ----
+let peer=null,conn=null,guest=false;
+const say=t=>$('net').textContent=t;
+function drop(){const p=peer;peer=conn=null;guest=false;p?.destroy();$('link').hidden=$('share').hidden=true;$('mk').hidden=false;say('');if(S?.online)S=null}
+function view(){ // друг не отримує чужих карт і колоди
+  const hide=a=>a.map(()=>({s:9,r:0}));
+  return{...S,deck:hide(S.deck),hands:[hide(S.hands[0]),S.hands[1]]};
+}
+function push(){if(conn?.open&&!guest&&S?.online)conn.send({state:view()})}
+function hostDeal(){fresh(true);S.online=true;screen='game';push();render()}
+function apply(p,a){ // перевірка і виконання ходу гравця p
+  if(S.over!==null||actor()!==p)return;
+  if(a.t==='play'){const c=S.hands[p].find(x=>x.s===a.c?.s&&x.r===a.c?.r);if(c)play(p,c,a.how,S.table[a.ti]&&!S.table[a.ti].d&&beats(c,S.table[a.ti].a)?S.table[a.ti]:null)}
+  else if(a.t==='take'&&p!==S.att&&!S.taking)take();
+  else if(a.t==='end'&&p===S.att&&S.table.length)endRound();
+}
+function act(a){
+  if(S.online&&guest){conn?.send({act:a});return}
+  apply(me,a);push();render();
+}
+function wire(c){
+  conn=c;
+  c.on('open',()=>{if(c===conn&&!guest)hostDeal()});
+  c.on('data',d=>{
+    if(c!==conn)return;
+    if(guest&&d.state){S=d.state;screen='game';sel=null;render()}
+    else if(!guest&&d.act&&S?.online){apply(1,d.act);push();render()}
+  });
+  c.on('close',()=>{if(c!==conn)return;drop();go('lobby');say('Друг вийшов із гри.')});
+}
+function start_peer(onopen){
+  if(!window.Peer){say('Не вдалося завантажити мережу. Перевір інтернет і онови сторінку.');return}
+  peer=new Peer();
+  peer.on('open',onopen);
+  peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});
+  peer.on('error',e=>say(e.type==='peer-unavailable'?'Гру не знайдено. Попроси в друга нову силку.':'Помилка зʼєднання: '+e.type));
+}
+$('mk').onclick=()=>{
+  drop();$('mk').hidden=true;say('Створюю гру…');
+  start_peer(id=>{
+    const u=location.href.split('#')[0]+'#room='+id;
+    $('link').value=u;$('link').hidden=$('share').hidden=false;
+    say('Надішли силку другу і не закривай цю сторінку. Гра почнеться, щойно він зайде.');
+  });
+  peer?.on('connection',c=>{if(conn){c.on('open',()=>c.close());return}wire(c)});
+};
+$('share').onclick=async()=>{
+  const url=$('link').value;
+  try{if(navigator.share)await navigator.share({title:'Неон Дурак',url});else{await navigator.clipboard.writeText(url);say('Силку скопійовано.')}}
+  catch{$('link').select()}
+};
+document.querySelectorAll('.back-menu').forEach(b=>b.addEventListener('click',()=>{if(peer){drop();S=null}}));
+function join(){
+  const id=location.hash.match(/^#room=([\w-]+)/)?.[1];if(!id)return;
+  drop();guest=true;screen='lobby';render();$('mk').hidden=true;say('Підключаюся до друга…');
+  start_peer(()=>wire(peer.connect(id,{reliable:true})));
+}
+window.claude?.hot?.snapshot(()=>({S,CFG,screen}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+join();addEventListener('hashchange',join);
+</script>
+<script>
+(()=>{
+const cv=document.getElementById('city'),x=cv.getContext('2d'),base=document.createElement('canvas'),b=base.getContext('2d');
+let W,H,drops,cars;
+const rnd=(a,z)=>a+Math.random()*(z-a);
+function glow(px,py,r,col){const g=b.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');b.fillStyle=g;b.fillRect(px-r,py-r,r*2,r*2)}
+function city(){
+  const k=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  for(const c of[cv,base]){c.width=W*k;c.height=H*k}
+  x.setTransform(k,0,0,k,0,0);b.setTransform(k,0,0,k,0,0);
+  let g=b.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#03040c');g.addColorStop(.5,'#141a38');g.addColorStop(.75,'#5a2a55');g.addColorStop(1,'#c4603f');
+  b.fillStyle=g;b.fillRect(0,0,W,H);
+  glow(W*.76,H*.17,130,'#9fc6ff44');
+  g=b.createRadialGradient(W*.76-12,H*.17-12,4,W*.76,H*.17,40);g.addColorStop(0,'#f4f8ff');g.addColorStop(1,'#6f88b8');
+  b.fillStyle=g;b.beginPath();b.arc(W*.76,H*.17,38,0,7);b.fill();
+  // три плани міста: дальній світліший (туман), ближній темний
+  [['#3b315c','#241d42',.62,30],['#231d42','#100d24',.5,48],['#100d22','#04030a',.34,70]].forEach(([top,bot,hh,wd],L)=>{
+    for(let px=-20;px<W;){
+      const w=rnd(wd*.6,wd*1.5),h=H*rnd(hh*.4,hh),y=H-h;
+      g=b.createLinearGradient(px,0,px+w,0);g.addColorStop(0,top);g.addColorStop(1,bot);
+      b.fillStyle=g;b.fillRect(px,y,w,h);
+      b.fillRect(px+w*.2,y-rnd(4,22),w*.6,24);
+      if(Math.random()<.3){b.fillRect(px+w/2,y-55,2,55);glow(px+w/2,y-55,7,'#ff3344')}
+      const lit=['#ffd9a0','#a8e6ff','#ffb46b','#e9f4ff'][Math.random()*4|0];
+      b.fillStyle=lit;
+      for(let wy=y+8;wy<H;wy+=7+L)for(let wx=px+4;wx<px+w-5;wx+=6+L)
+        if(Math.random()<.22){b.globalAlpha=rnd(.15,.35+L*.2);b.fillRect(wx,wy,2+L*.6,3)}
+      b.globalAlpha=1;
+      if(L&&Math.random()<.25){const c=Math.random()<.5?'#00f0ff':'#ff2bd6',sy=y+rnd(20,h*.5);
+        glow(px+w*.7,sy+35,55,c+'40');b.fillStyle=c;b.fillRect(px+w*.7,sy,4,70)}
+      px+=w+rnd(-4,10);
+    }
+    g=b.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'transparent');g.addColorStop(1,L<2?'#8a4a7a55':'#ff6a3d22');
+    b.fillStyle=g;b.fillRect(0,H*.6,W,H*.4);
+  });
+  b.fillStyle='#05030c55';b.fillRect(0,0,W,H); // затемнення, щоб карти читались
+  drops=Array.from({length:W/8|0},()=>({x:rnd(0,W),y:rnd(0,H),v:rnd(9,16)}));
+  cars=[.14,.47,.24,.40,.32].map((h,i)=>({x:(.15+i*.23)%1*W,y:H*h,z:[.9,1.7,1.1,1.4,1][i],d:i%2?-1:1,p:i*1.7,c:['#00f0ff','#ff2bd6','#fcee0a','#39ff88','#ff7a3d'][i]}));
+}
+function car(c,t){
+  x.save();x.translate(c.x,c.y+Math.sin(t*2+c.p)*4);x.scale(c.d*c.z,c.z); // ніс дивиться праворуч
+  const poly=(col,pts)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()};
+  const grad=(a,z,c1)=>{const g=x.createLinearGradient(a,0,z,0);g.addColorStop(0,c1);g.addColorStop(1,'transparent');return g};
+  poly(grad(30,110,'#fff6c855'),[[31,1],[110,-12],[110,22]]); // промінь фари
+  const f=38+Math.sin(t*30+c.p)*7;
+  poly(grad(-30,-30-f,c.c),[[-30,-2],[-30-f,2],[-30,6]]); // вогонь двигуна
+  x.shadowColor=c.c;x.shadowBlur=10;
+  poly('#3a4266',[[-32,-4],[-22,-9],[10,-9],[34,0],[30,7],[-28,9],[-33,4]]); // корпус
+  poly('#232946',[[-32,-4],[-38,-15],[-29,-15],[-18,-8]]); // хвіст
+  x.shadowBlur=0;
+  poly('#bff4ff',[[-12,-9],[-5,-17],[8,-17],[19,-6],[-12,-6]]); // кабіна
+  poly('#3a4266',[[0,-17],[3,-17],[3,-6],[0,-6]]);
+  x.fillStyle=c.c;x.fillRect(-28,2,56,2);
+  x.fillStyle='#fff6c8';x.fillRect(29,-1,5,4);
+  x.fillStyle='#ff3344';x.fillRect(-35,-1,3,5);
+  x.shadowColor=c.c;x.shadowBlur=14;
+  for(const px of[-18,16]){x.fillStyle='#11142a';x.fillRect(px-8,8,16,5);x.fillStyle=c.c;x.fillRect(px-6,13,12,2)} // ховер-двигуни
+  x.restore();
+}
+function draw(){
+  x.drawImage(base,0,0,W,H);
+  const t=performance.now()/1000;
+  for(const c of[...cars].sort((m,n)=>m.z-n.z)){
+    c.x+=c.d*c.z*.9;if(c.x>W+120)c.x=-120;if(c.x<-120)c.x=W+120;
+    car(c,t);
+  }
+  x.strokeStyle='#a9c8ff30';x.beginPath();
+  for(const r of drops){x.moveTo(r.x,r.y);x.lineTo(r.x-2,r.y+14);r.y+=r.v;r.x-=r.v/7;if(r.y>H){r.y=-14;r.x=rnd(0,W+60)}}
+  x.stroke();
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(){draw();requestAnimationFrame(loop)}
+let pw=0;addEventListener('resize',()=>{if(innerWidth!==pw||Math.abs(innerHeight-H)>120){pw=innerWidth;city();draw()}});
+pw=innerWidth;city();still?draw():loop();
+})();
+</script>
+</body>
+</html>
