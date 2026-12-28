@@ -15,6 +15,12 @@ body{font-family:'Exo 2',sans-serif;color:#e8f6ff;background:#07040f;min-height:
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07040f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дурак 2055">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 </head>
 <body>
 <canvas id="city" aria-hidden="true"></canvas>
@@ -33,6 +39,19 @@ button{font:700 15px 'Exo 2',sans-serif;background:#0d0a1d;color:var(--y);border
 header button{padding:8px 11px;font-size:13px}
 h1{white-space:nowrap}
 #link{width:min(320px,100%);padding:8px;background:#0d0a1d;color:#e8f6ff;border:1px solid var(--c)}
+.screen h2.logo{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:clamp(40px,14vw,64px);margin:0 0 8px;text-shadow:0 0 16px var(--c);animation:drop .9s cubic-bezier(.5,0,.8,.4) both,shake .4s .9s}
+.logo svg{width:min(240px,70vw);filter:drop-shadow(0 0 8px #ff2bd6);animation:pulse 2.4s 1.3s ease-in-out infinite}
+.logo .cl,.logo .cr{animation:fan .5s 1s ease-out both;transform-origin:100px 110px}
+.logo .cl{--a:30deg}.logo .cr{--a:-30deg}
+.logo span{position:relative}
+.logo span+span{color:var(--y);text-shadow:0 0 16px #ff2bd6}
+.logo span::before,.logo span::after{content:attr(data-t);position:absolute;inset:0;opacity:0;animation:glitch 3s 1s infinite steps(1)}
+.logo span::before{color:#ff2bd6}.logo span::after{color:#00f0ff;animation-delay:1.12s}
+@keyframes drop{from{transform:translateY(-110vh) scale(2.2) rotate(-8deg);opacity:0}30%{opacity:1}to{transform:none}}
+@keyframes shake{25%{transform:translate(-8px,6px)}50%{transform:translate(7px,-4px)}75%{transform:translate(-3px,2px)}}
+@keyframes fan{from{transform:rotate(var(--a))}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 22px #00f0ff)}}
+@keyframes glitch{0%{opacity:.9;transform:translate(-6px,1px);clip-path:inset(10% 0 55% 0)}4%{opacity:.9;transform:translate(6px,-1px);clip-path:inset(60% 0 8% 0)}8%{opacity:0}}
 button:focus-visible{outline:2px solid var(--c)}
 .info{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-block:1px solid #00f0ff55;padding:6px 0;gap:8px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:92px}
@@ -45,6 +64,8 @@ button.card{color:inherit;border-color:currentColor;padding:4px 6px;box-shadow:0
 button.card.fig{padding:3px 4px}
 .fig span{align-self:flex-start;white-space:nowrap}.fig small{font-size:14px}
 .fig svg{width:100%;height:64px;display:block}
+.tz{display:inline-block;font:22px 'Russo One',sans-serif;padding:3px 10px;border:2px solid currentColor;border-radius:8px;box-shadow:0 0 12px currentColor;background:#140a2a;vertical-align:middle}
+.tz.s0{color:var(--c)}.tz.s1{color:var(--m)}.tz.s2{color:var(--y)}.tz.s3{color:#39ff88}
 .card.s0{color:var(--c)}.card.s1{color:var(--m)}.card.s2{color:var(--y)}.card.s3{color:#39ff88}
 .card.tr{background:linear-gradient(160deg,#4a1650,#140a2a)}
 #me .card{transition:transform .15s}
@@ -65,7 +86,17 @@ details{font-size:13px;color:#aab}
 #me .card.sel{transform:translateY(-16px);outline:2px solid #fff}
 </style>
 <section id="menu" class="screen">
-<h2>НЕОН ДУРАК</h2>
+<h2 class="logo" aria-label="Неон Дурак">
+<svg viewBox="0 0 200 130" aria-hidden="true">
+<g class="cl" fill="#140a2a" stroke="#00f0ff" stroke-width="3"><rect x="48" y="18" width="62" height="92" rx="8" transform="rotate(-18 79 64)"/></g>
+<g class="cr" fill="#140a2a" stroke="#ff2bd6" stroke-width="3"><rect x="90" y="18" width="62" height="92" rx="8" transform="rotate(18 121 64)"/></g>
+<rect x="66" y="10" width="68" height="104" rx="9" fill="#090614" stroke="#fcee0a" stroke-width="3"/>
+<path d="M100 30C92 47 74 54 74 70c0 14 16 19 23 8l-5 18h16l-5-18c7 11 23 6 23-8 0-16-18-23-26-40z" fill="#fcee0a"/>
+<path d="M100 46v22l-9 9m9-9l9 9" fill="none" stroke="#090614" stroke-width="3"/><circle cx="100" cy="46" r="4" fill="#090614"/>
+<path d="M20 62h34M8 74h40M146 62h34M152 74h40" stroke="#00f0ff" stroke-width="3"/>
+</svg>
+<span data-t="НЕОН">НЕОН</span><span data-t="ДУРАК">ДУРАК</span>
+</h2>
 <button id="go-play">ГРАТИ</button>
 <button id="go-mp">МУЛЬТИПЛЕЄР</button>
 <button id="go-set">НАЛАШТУВАННЯ</button>
@@ -230,7 +261,8 @@ function render(){
     if(sel&&!legal(me).includes(sel))sel=null;
   $('botn').textContent=`${S.online?'ДРУГ':S.mp?'ГРАВЕЦЬ '+(2-me):'БОТ «ГЛІТЧ»'}: ${S.hands[1-me].length}`;
   $('deck').textContent=`Колода: ${S.deck.length}`;
-  $('trump').textContent=S.trump<0?'Без козиря':'Козир: '+(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump];
+  $('trump').textContent=S.trump<0?'Без козиря':'КОЗИР ';
+  if(S.trump>=0){const t=document.createElement('b');t.className='tz s'+S.trump;t.textContent=(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump];$('trump').append(t)}
   $('bot').replaceChildren(...S.hands[1-me].map(()=>Object.assign(document.createElement('div'),{className:'back'})));
   $('table').replaceChildren(...S.table.map(p=>{const w=document.createElement('div');w.className='pair';const bottom=face(p.a);w.append(bottom);
     if(sel&&!p.d&&beats(sel,p.a)){bottom.classList.add('aim');bottom.setAttribute('role','button');bottom.tabIndex=0;
@@ -409,5 +441,6 @@ let pw=0;addEventListener('resize',()=>{if(innerWidth!==pw||Math.abs(innerHeight
 pw=innerWidth;city();still?draw():loop();
 })();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
