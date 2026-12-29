@@ -66,6 +66,30 @@ button.card.fig{padding:3px 4px}
 .fig svg{width:100%;height:64px;display:block}
 .tz{display:inline-block;font:22px 'Russo One',sans-serif;padding:3px 10px;border:2px solid currentColor;border-radius:8px;box-shadow:0 0 12px currentColor;background:#140a2a;vertical-align:middle}
 .tz.s0{color:var(--c)}.tz.s1{color:var(--m)}.tz.s2{color:var(--y)}.tz.s3{color:#39ff88}
+#end{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:20px;text-align:center;background:#07040fe0;animation:endin .5s .8s both}
+@keyframes endin{from{opacity:0;visibility:hidden}}
+#endt{font:44px 'Russo One',sans-serif;color:var(--c);text-shadow:0 0 20px var(--c),4px 0 var(--m)}
+#end.lost #endt{color:var(--m);text-shadow:0 0 20px var(--m),4px 0 var(--c)}
+#end button{width:min(260px,100%)}
+.fx{color:var(--y);text-shadow:0 0 10px var(--m);font-size:14px}
+.fly{animation:fly .35s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes fly{from{translate:0 -90px;scale:1.5;opacity:0}}
+.deal{animation:deal .4s ease-out}
+@keyframes deal{from{translate:60px 40px;opacity:0}}
+.flash{position:fixed;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 90px var(--m);animation:fl .6s forwards}
+@keyframes fl{to{opacity:0}}
+.bubble{position:fixed;z-index:6;bottom:35%;font-size:30px;padding:4px 14px;background:#0d0a1de0;border:1px solid var(--c);border-radius:20px;pointer-events:none;animation:up 2.2s forwards}
+@keyframes up{70%{opacity:1}to{translate:0 -120px;opacity:0}}
+#emos{display:flex;justify-content:center;gap:8px}
+#emos button{font-size:20px;padding:6px 10px}
+#nick{width:min(280px,100%);font:700 16px 'Exo 2',sans-serif;background:#0d0a1d;color:#e8f6ff;border:1px solid var(--c);padding:9px;text-align:center}
+#stats{font-size:13px}
+.screen #modes .help{color:#e8f6ff;background:#07040fd0;padding:4px 6px;font-size:12px;line-height:1.35}
+.screen #modes{gap:10px}
+.foe{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:4px 8px;background:#0d0a1dd9;border:1px solid #ff2bd677;border-radius:8px;font-size:13px}
+.foe small{min-height:18px;color:var(--y)}.foe.on{border-color:var(--c);box-shadow:0 0 10px var(--c)}.foe.def{border-color:var(--y);box-shadow:0 0 10px var(--y)}
+#langbox{width:min(280px,100%);font-size:12px;color:var(--c);display:flex;flex-direction:column;text-align:left}
+#lang{font:700 15px 'Exo 2',sans-serif;background:#0d0a1d;color:#e8f6ff;border:1px solid var(--c);padding:8px}
 .card.s0{color:var(--c)}.card.s1{color:var(--m)}.card.s2{color:var(--y)}.card.s3{color:#39ff88}
 .card.tr{background:linear-gradient(160deg,#4a1650,#140a2a)}
 #me .card{transition:transform .15s}
@@ -97,18 +121,22 @@ details{font-size:13px;color:#aab}
 </svg>
 <span data-t="НЕОН">НЕОН</span><span data-t="ДУРАК">ДУРАК</span>
 </h2>
+<label id="langbox">Мова<select id="lang"><option value="uk">Українська</option><option value="ru">Русский</option><option value="be">Беларуская</option><option value="en">English</option></select></label>
+<input id="nick" maxlength="14" autocomplete="nickname">
 <button id="go-play">ГРАТИ</button>
 <button id="go-mp">МУЛЬТИПЛЕЄР</button>
 <button id="go-set">НАЛАШТУВАННЯ</button>
 <button id="go-exit">ВИХІД</button>
+<p id="stats"></p>
 
 </section>
 <section id="lobby" class="screen" hidden>
 <h3>МУЛЬТИПЛЕЄР</h3>
 <p id="net" aria-live="polite"></p>
 <input id="link" readonly hidden aria-label="Посилання для друга">
-<button id="mk">Грати з другом по силці</button>
+<button id="mk">Грати з друзями по силці (2–6)</button>
 <button id="share" hidden>Надіслати силку</button>
+<button id="start" hidden>Почати гру</button>
 <button id="local">Удвох на одному телефоні</button>
 <button class="back-menu">Назад</button>
 </section>
@@ -119,6 +147,7 @@ details{font-size:13px;color:#aab}
 <label>Колода<select id="m-deck"><option value="24">24 карти</option><option value="36">36 карт</option><option value="52">52 карти</option></select></label>
 <label>Козир<select id="m-trump"><option value="std">Звичайний</option><option value="chaos">Хаос: щокону новий</option><option value="none">Без козиря</option></select></label>
 <label>Бот<select id="m-bot"><option value="easy">Легкий</option><option value="mid">Середній</option><option value="hard">Складний</option></select></label>
+<label>Кібер-режим<select id="m-cyber"><option value="off">Вимкнено</option><option value="glitch">Глітч</option><option value="inv">Інверсія</option><option value="portal">Портал</option></select></label>
 </div>
 <p>Нові налаштування діють із наступної партії</p>
 <button class="back-menu">Назад</button>
@@ -134,103 +163,270 @@ details{font-size:13px;color:#aab}
 <button id="ready">Показати карти</button>
 <button class="back-menu">Меню</button>
 </section>
+<div id="end" hidden role="dialog" aria-live="assertive"><h2 id="endt"></h2><p id="ends"></p><button id="again">Нова гра</button><button id="endmenu">Меню</button></div>
 <main hidden>
-<header><h1>НЕОН ДУРАК</h1><span><button class="back-menu">Меню</button> <button id="new">Нова гра</button></span></header>
+<header><h1>НЕОН ДУРАК</h1><span><button id="snd" aria-label="Звук"></button> <button class="back-menu">Меню</button> <button id="new">Нова гра</button></span></header>
 <div class="info"><span id="botn"></span><span id="deck"></span><span id="trump"></span></div>
 <div class="row" id="bot" aria-label="Карти бота"></div>
 <div class="row" id="table" aria-label="Стіл"></div>
 <div id="msg" aria-live="polite"></div>
 <div id="acts"></div>
+<div id="emos" hidden></div>
 <div class="row" id="me" aria-label="Твої карти"></div>
-<details><summary>Правила та режими</summary>Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. Хто залишився з картами, коли колода порожня, той дурень.<br>Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.<br>Хаос: козирна масть змінюється після кожного кону.</details>
+<details><summary>Правила та режими</summary>Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. У компанії відбивається гравець після того, хто ходить, а підкидати можуть усі інші. Хто залишився з картами, коли колода порожня, той дурень.<br>Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.<br>Хаос: козирна масть змінюється після кожного кону.<br>Глітч: після кону одна карта кожного мутує у випадкову з колоди.<br>Інверсія: через кін молодші карти бʼють старші.<br>Портал: після кону кожен передає випадкову карту наступному гравцю.</details>
 </main>
 <script id="engine">
 const SUITS=['♠','♥','♦','♣'],R={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'Т'};
-let S,CFG={type:'pod',deck:52,trump:'std',bot:'mid'};
-function deal(){
-  const cfg={...CFG},d=[],min={24:9,36:6,52:2}[cfg.deck];
+let S,CFG={type:'pod',deck:52,trump:'std',bot:'mid',cyber:'off'};
+function deal(n=2){
+  const cfg={...CFG};if(n*6>cfg.deck)cfg.deck=n*6>36?52:36; // колоди має вистачити на всіх
+  const d=[],min={24:9,36:6,52:2}[cfg.deck];
   for(let s=0;s<4;s++)for(let r=min;r<=14;r++)d.push({s,r});
   for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
-  const hands=[d.splice(0,6),d.splice(0,6)],trump=cfg.trump==='none'?-1:d[0].s; // d[0] — нижня карта
-  const low=h=>Math.min(99,...h.filter(c=>c.s===trump).map(c=>c.r));
-  const a=low(hands[0]),b=low(hands[1]),att=a===b?(Math.random()<.5?0:1):b<a?1:0;
-  S={cfg,deck:d,hands,trump,trumpCard:d[0],table:[],att,taking:false,limit:6,over:null,note:''};
+  const trumpCard=d[0],trump=cfg.trump==='none'?-1:trumpCard.s; // d[0] — нижня карта
+  const hands=Array.from({length:n},()=>d.splice(-6,6));
+  let att=Math.random()*n|0,low=99;
+  hands.forEach((h,p)=>h.forEach(c=>{if(c.s===trump&&c.r<low){low=c.r;att=p}}));
+  S={cfg,deck:d,hands,trump,trumpCard,table:[],att,def:(att+1)%n,taking:false,passed:[],limit:6,over:null,note:'',noteBy:null,inv:false,fx:'',gid:Math.random().toString(36).slice(2),names:[],bots:hands.map(()=>false)};
 }
-const open=()=>S.table.find(p=>!p.d);
-const actor=()=>!S.taking&&open()?1-S.att:S.att;
-const beats=(a,b)=>a.s===b.s?a.r>b.r:a.s===S.trump;
+const inGame=p=>S.deck.length>0||S.hands[p].length>0;
+function next(p){const n=S.hands.length;for(let k=1;k<=n;k++){const q=(p+k)%n;if(inGame(q))return q}return p}
+const open=()=>S.table.find(x=>!x.d);
+const beats=(a,b)=>a.s===b.s?(S.inv?a.r<b.r:a.r>b.r):a.s===S.trump;
 const targets=c=>S.table.filter(x=>!x.d&&beats(c,x.a));
-// переведення: ще нічого не побито, той самий номінал, суперникові вистачить карт
-const canMove=c=>S.cfg.type==='per'&&!S.taking&&S.table.length>0&&S.table.every(x=>!x.d)&&c.r===S.table[0].a.r&&S.hands[S.att].length>S.table.length&&S.table.length<6;
+function canMove(c){
+  if(S.cfg.type!=='per'||S.taking||!S.table.length||S.table.some(x=>x.d)||c.r!==S.table[0].a.r||S.table.length>=6)return false;
+  const q=next(S.def);return q!==S.def&&S.hands[q].length>S.table.length;
+}
 function legal(p){
-  if(S.over!==null||p!==actor())return[];
+  if(S.over!==null)return[];
   const h=S.hands[p];
-  if(p!==S.att)return h.filter(c=>targets(c).length||canMove(c));
-  if(!S.table.length)return h;
-  if(S.table.length>=S.limit)return[];
+  if(!S.table.length)return p===S.att?h:[];
+  const waiting=!S.taking&&!!open();
+  if(p===S.def)return waiting?h.filter(c=>targets(c).length||canMove(c)):[];
+  if(waiting||S.table.length>=S.limit)return[];
   const ranks=new Set(S.table.flatMap(x=>x.d?[x.a.r,x.d.r]:[x.a.r]));
   return h.filter(c=>ranks.has(c.r));
 }
+function actors(){ // хто зараз може діяти
+  if(S.over!==null)return[];
+  if(!S.table.length)return[S.att];
+  if(!S.taking&&open())return[S.def];
+  return S.hands.map((h,p)=>p).filter(p=>p!==S.def&&!S.passed[p]&&legal(p).length);
+}
 function play(p,c,how,target){
   if(!legal(p).includes(c))return false;
-  const def=p!==S.att,move=def&&(how==='move'||!targets(c).length);
+  const def=S.table.length>0&&p===S.def,move=def&&(how==='move'||!targets(c).length);
   if(move&&!canMove(c))return false;
-  const t=def&&!move?target||targets(c).sort((x,y)=>y.a.r-x.a.r)[0]:null;
+  const t=def&&!move?(target&&targets(c).includes(target)?target:targets(c).sort((x,y)=>y.a.r-x.a.r)[0]):null;
+  const first=!S.table.length;
   S.hands[p].splice(S.hands[p].indexOf(c),1);
-  S.note='';
-  if(move){S.table.push({a:c,d:null});S.att=p;S.limit=Math.min(6,S.hands[1-p].length);S.note=p&&!S.mp?'Бот перевів!':'Переведено!'}
+  S.note='';S.passed=[];
+  if(move){S.table.push({a:c,d:null});S.att=p;S.def=next(p);S.limit=Math.min(6,S.hands[S.def].length);S.note='Переведено!'}
   else if(def)t.d=c;
-  else{if(!S.table.length)S.limit=Math.min(6,S.hands[1-p].length);S.table.push({a:c,d:null})}
+  else{if(first)S.limit=Math.min(6,S.hands[S.def].length);S.table.push({a:c,d:null})}
   check();return true;
 }
-function take(){S.taking=true}
+function take(p){if(S.over===null&&p===S.def&&!S.taking&&open()){S.taking=true;S.passed=[]}}
+function pass(p){if(p!==S.def&&S.table.length&&actors().includes(p))S.passed[p]=true}
 function endRound(){
-  const a=S.att,d=1-a,took=S.taking;
+  if(S.over!==null||!S.table.length)return;
+  const a=S.att,d=S.def,took=S.taking,n=S.hands.length;
   if(took)S.hands[d].push(...S.table.flatMap(x=>x.d?[x.a,x.d]:[x.a]));
-  S.table=[];S.taking=false;
-  for(const p of[a,d])while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop());
-  if(!took)S.att=d;
-  if(S.cfg.trump==='chaos')S.trump=Math.random()*4|0;
-  S.note=took?(S.mp?`Гравець ${d+1} забрав карти`:d?'Бот забрав карти':'Ти забрав карти'):'Бито!';
-  check();
+  S.table=[];S.taking=false;S.passed=[];
+  const order=[...Array(n).keys()].map(k=>(a+k)%n).filter(p=>p!==d).concat(d);
+  for(const p of order)while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop());
+  if(S.cfg.trump==='chaos')S.trump=(S.trump+1+(Math.random()*3|0))%4;
+  S.att=took?next(d):inGame(d)?d:next(d);S.def=next(S.att);
+  S.note=took?'take':'Бито!';S.noteBy=took?d:null;
+  cyber();check();
 }
-function check(){
-  if(S.deck.length)return;
-  const [a,b]=S.hands.map(h=>h.length);
-  // кінець: комусь нема чим грати і кону не лишилося незакритим
-  if(S.taking||(a&&b))return;
-  if(open()){ if(S.hands[1-S.att].length)return; }
-  S.over=!a&&!b?'draw':!a?0:1; // переможець
+function cyber(){ // кібер-режими спрацьовують після кожного кону
+  const m=S.cfg.cyber,rnd=a=>Math.random()*a|0;S.fx='';
+  if(m==='inv'){S.inv=!S.inv;S.fx=S.inv?'inv':'norm'}
+  if(!S.deck.length)return; // глітч і портал — лише поки є колода
+  if(m==='glitch'&&S.deck.length>1){ // одна карта кожного міняється на випадкову з колоди
+    for(const h of S.hands)if(h.length){const i=rnd(h.length),j=1+rnd(S.deck.length-1);[h[i],S.deck[j]]=[S.deck[j],h[i]]}
+    S.fx='glitch';
+  }
+  if(m==='portal'){ // кожен передає випадкову карту наступному
+    const given=S.hands.map(h=>h.length?h.splice(rnd(h.length),1)[0]:null);
+    given.forEach((c,p)=>{if(c)S.hands[next(p)].push(c)});S.fx='portal';
+  }
+}
+function check(){ // over = номер дурня або 'draw'
+  if(S.deck.length||S.taking)return;
+  const alive=S.hands.map((h,p)=>p).filter(p=>S.hands[p].length);
+  if(!alive.length)S.over='draw';
+  else if(alive.length===1&&!open())S.over=alive[0];
 }
 function botMove(p){
-  const lvl=S.cfg.bot,cost=c=>c.r+(c.s===S.trump?20:0);
+  const lvl=S.cfg.bot,cost=c=>(S.inv?16-c.r:c.r)+(c.s===S.trump?20:0);
   const opts=legal(p).slice().sort((x,y)=>cost(x)-cost(y));
   const rand=()=>opts[Math.random()*opts.length|0];
-  if(p!==S.att){
-    if(!opts.length)return take();
+  if(!S.table.length){
+    let c=lvl==='easy'?rand():opts[0];
+    if(lvl==='hard'){const pair=opts.find(a=>a.s!==S.trump&&a.r<12&&opts.some(b=>b!==a&&b.r===a.r));if(pair)c=pair}
+    return void play(p,c);
+  }
+  if(p===S.def){
+    if(!opts.length)return take(p);
     if(lvl==='easy')return void play(p,rand());
     const m=opts.find(c=>canMove(c)&&c.s!==S.trump);
     if(m)return void play(p,m,'move');
     const c=opts[0];
-    if(S.deck.length>(lvl==='hard'?6:8)&&cost(c)>(lvl==='hard'?31:30))return take();
+    if(S.deck.length>(lvl==='hard'?6:8)&&cost(c)>(lvl==='hard'?31:30))return take(p);
     return void play(p,c);
   }
-  if(!S.table.length){
-    let c=lvl==='easy'?rand():opts[0];
-    if(lvl==='hard'){ // спершу парні некозирні, щоб було що підкинути
-      const pair=opts.find(a=>a.s!==S.trump&&a.r<12&&opts.some(b=>b!==a&&b.r===a.r));
-      if(pair)c=pair;
-    }
-    return void play(p,c);
-  }
-  if(lvl==='easy'){if(opts.length&&Math.random()<.5)return void play(p,rand());return endRound()}
+  if(lvl==='easy'){if(opts.length&&Math.random()<.5)return void play(p,rand());return pass(p)}
   const c=opts[0];
   if(c&&(!S.deck.length||c.s!==S.trump))return void play(p,c);
-  endRound();
+  pass(p);
 }
 </script>
 <script>
-const $=i=>document.getElementById(i);let timer,sel=null,screen='menu',me=0;
+// переклади: ключ — український текст, порядок: ru, be, en
+const DICT={
+'Суперники підкидають карти тих номіналів, що вже на столі.':['Соперники подкидывают карты тех номиналов, что уже на столе.','Сапернікі падкідваюць карты тых наміналаў, што ўжо на стале.','Attackers throw in ranks that are already on the table.'],
+'Замість відбиватися можна покласти карту того ж номіналу і перевести хід на наступного.':['Вместо защиты можно положить карту того же номинала и перевести ход на следующего.','Замест адбівацца можна пакласці карту таго ж наміналу і перавесці ход на наступнага.','Instead of defending, play the same rank and pass the attack to the next player.'],
+'Від 9 до туза. Коротка й швидка партія.':['От 9 до туза. Короткая и быстрая партия.','Ад 9 да туза. Кароткая і хуткая партыя.','9 to Ace. A short, fast game.'],
+'Від 6 до туза. Класика.':['От 6 до туза. Классика.','Ад 6 да туза. Класіка.','6 to Ace. The classic.'],
+'Від 2 до туза. Довга партія.':['От 2 до туза. Долгая партия.','Ад 2 да туза. Доўгая партыя.','2 to Ace. A long game.'],
+'Козирна масть одна на всю партію. Козир бʼє будь-яку іншу масть.':['Козырная масть одна на всю партию. Козырь бьёт любую другую масть.','Козырная масць адна на ўсю партыю. Козыр бʼе любую іншую масць.','One trump suit for the whole game. A trump beats any other suit.'],
+'Після кожного кону козирем стає інша масть.':['После каждого кона козырем становится другая масть.','Пасля кожнага кону козырам становіцца іншая масць.','The trump suit changes after every round.'],
+'Козирів немає: бити можна лише старшою картою тієї ж масті.':['Козырей нет: бить можно только старшей картой той же масти.','Козыраў няма: біць можна толькі старэйшай картай той жа масці.','No trumps: only a higher card of the same suit beats.'],
+'Ходить навмання. Для знайомства з грою.':['Ходит наугад. Для знакомства с игрой.','Ходзіць наўздагад. Каб пазнаёміцца з гульнёй.','Plays at random. Good for learning.'],
+'Скидає молодші карти й береже козирі.':['Сбрасывает младшие карты и бережёт козыри.','Скідвае малодшыя карты і беражэ козыры.','Sheds low cards and saves trumps.'],
+'Ходить парами, щоб підкидати, і береже сильні карти.':['Ходит парами, чтобы подкидывать, и бережёт сильные карты.','Ходзіць парамі, каб падкідваць, і беражэ моцныя карты.','Leads pairs to throw in more and keeps strong cards.'],
+'Звичайні правила без сюрпризів.':['Обычные правила без сюрпризов.','Звычайныя правілы без сюрпрызаў.','Normal rules, no surprises.'],
+'Після кону одна карта в кожного міняється на випадкову з колоди, поки колода не порожня.':['После кона одна карта у каждого меняется на случайную из колоды, пока колода не пуста.','Пасля кона адна карта ў кожнага мяняецца на выпадковую з калоды, пакуль калода не пустая.','After each round one of your cards is swapped with a random deck card while the deck lasts.'],
+'Через кін усе навпаки: молодша карта бʼє старшу тієї ж масті.':['Через кон всё наоборот: младшая карта бьёт старшую той же масти.','Праз кон усё наадварот: малодшая карта бʼе старэйшую той жа масці.','Every other round a lower card beats a higher one of the same suit.'],
+'Після кону кожен передає випадкову карту наступному гравцю, поки колода не порожня.':['После кона каждый передаёт случайную карту следующему игроку, пока колода не пуста.','Пасля кона кожны перадае выпадковую карту наступнаму гульцу, пакуль калода не пустая.','After each round everyone passes a random card to the next player while the deck lasts.'],
+'Твоє імʼя':['Твоё имя','Тваё імя','Your name'],'Перемог: {0} · Дурнем: {1} · Нічиїх: {2}':['Побед: {0} · Дураком: {1} · Ничьих: {2}','Перамог: {0} · Дурнем: {1} · Нічыіх: {2}','Wins: {0} · Fool: {1} · Draws: {2}'],
+'{0} знову в грі':['{0} снова в игре','{0} зноў у гульні','{0} is back'],
+'Кібер-режим':['Кибер-режим','Кібер-рэжым','Cyber mode'],'Вимкнено':['Выключен','Выключаны','Off'],'Глітч':['Глитч','Глітч','Glitch'],'Інверсія':['Инверсия','Інверсія','Inversion'],'Портал':['Портал','Партал','Portal'],
+'Глітч: після кону одна карта кожного мутує у випадкову з колоди.':['Глитч: после кона одна карта каждого мутирует в случайную из колоды.','Глітч: пасля кона адна карта кожнага мутуе ў выпадковую з калоды.','Glitch: after each round one card of every player mutates into a random deck card.'],
+'Інверсія: через кін молодші карти бʼють старші.':['Инверсия: через кон младшие карты бьют старшие.','Інверсія: праз кон малодшыя карты бʼюць старэйшыя.','Inversion: every other round, lower cards beat higher ones.'],
+'Портал: після кону кожен передає випадкову карту наступному гравцю.':['Портал: после кона каждый передаёт случайную карту следующему игроку.','Партал: пасля кона кожны перадае выпадковую карту наступнаму гульцу.','Portal: after each round everyone passes a random card to the next player.'],
+'ГЛІТЧ: карти мутували!':['ГЛИТЧ: карты мутировали!','ГЛІТЧ: карты мутавалі!','GLITCH: cards mutated!'],
+'ПОРТАЛ: карти перемістились!':['ПОРТАЛ: карты переместились!','ПАРТАЛ: карты перамясціліся!','PORTAL: cards moved!'],
+'ІНВЕРСІЯ: молодші бʼють старші!':['ИНВЕРСИЯ: младшие бьют старшие!','ІНВЕРСІЯ: малодшыя бʼюць старэйшыя!','INVERSION: low beats high!'],
+'Порядок звичайний':['Порядок обычный','Парадак звычайны','Normal order'],
+'НЕОН':['НЕОН','НЕОН','NEON'],'ДУРАК':['ДУРАК','ДУРАНЬ','DURAK'],
+'НЕОН ДУРАК':['НЕОН ДУРАК','НЕОН ДУРАНЬ','NEON DURAK'],
+'ГРАТИ':['ИГРАТЬ','ГУЛЯЦЬ','PLAY'],'МУЛЬТИПЛЕЄР':['МУЛЬТИПЛЕЕР','МУЛЬТЫПЛЭЕР','MULTIPLAYER'],
+'НАЛАШТУВАННЯ':['НАСТРОЙКИ','НАЛАДЫ','SETTINGS'],'ВИХІД':['ВЫХОД','ВЫХАД','EXIT'],
+'Гра':['Игра','Гульня','Game'],'Підкидний':['Подкидной','Падкідны','Throw-in'],'Переводний':['Переводной','Пераводны','Transfer'],
+'Колода':['Колода','Калода','Deck'],'24 карти':['24 карты','24 карты','24 cards'],'36 карт':['36 карт','36 карт','36 cards'],'52 карти':['52 карты','52 карты','52 cards'],
+'Козир':['Козырь','Козыр','Trump'],'Звичайний':['Обычный','Звычайны','Normal'],'Хаос: щокону новий':['Хаос: каждый кон новый','Хаос: кожны кон новы','Chaos: new every round'],'Без козиря':['Без козыря','Без козыра','No trump'],
+'Бот':['Бот','Бот','Bot'],'Легкий':['Лёгкий','Лёгкі','Easy'],'Середній':['Средний','Сярэдні','Medium'],'Складний':['Сложный','Складаны','Hard'],
+'Нові налаштування діють із наступної партії':['Новые настройки действуют со следующей партии','Новыя налады дзейнічаюць з наступнай партыі','New settings apply from the next game'],
+'Назад':['Назад','Назад','Back'],'ДО ЗУСТРІЧІ!':['ДО ВСТРЕЧИ!','ДА СУСТРЭЧЫ!','SEE YOU!'],
+'Щоб вийти зовсім, закрий цю вкладку':['Чтобы выйти совсем, закрой эту вкладку','Каб выйсці зусім, зачыні гэтую ўкладку','To quit completely, close this tab'],
+'Повернутися в меню':['Вернуться в меню','Вярнуцца ў меню','Back to menu'],
+'Суперник, не підглядай':['Соперник, не подглядывай','Сапернік, не падглядай','Opponent, no peeking'],
+'Показати карти':['Показать карты','Паказаць карты','Show cards'],'Меню':['Меню','Меню','Menu'],'Нова гра':['Новая игра','Новая гульня','New game'],
+'Надіслати силку':['Отправить ссылку','Даслаць спасылку','Send link'],
+'Грати з друзями по силці (2–6)':['Играть с друзьями по ссылке (2–6)','Гуляць з сябрамі па спасылцы (2–6)','Play with friends by link (2–6)'],
+'Удвох на одному телефоні':['Вдвоём на одном телефоне','Удваіх на адным тэлефоне','Two players, one phone'],
+'Правила та режими':['Правила и режимы','Правілы і рэжымы','Rules and modes'],
+'Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. У компанії відбивається гравець після того, хто ходить, а підкидати можуть усі інші. Хто залишився з картами, коли колода порожня, той дурень.':['Бей карту старшей той же масти или козырем. Подкидывать можно только те номиналы, что уже есть на столе, не больше 6. В компании отбивается игрок после того, кто ходит, а подкидывать могут все остальные. Кто остался с картами, когда колода пуста, тот дурак.','Бі карту старэйшай той жа масці або козырам. Падкідваць можна толькі тыя наміналы, што ўжо ёсць на стале, не больш за 6. У кампаніі адбіваецца гулец пасля таго, хто ходзіць, а падкідваць могуць усе астатнія. Хто застаўся з картамі, калі калода пустая, той дурань.','Beat a card with a higher one of the same suit or with a trump. You may only throw in ranks already on the table, up to 6. In a group, the player after the attacker defends and all others may throw in. Whoever still holds cards when the deck is empty is the fool.'],
+'Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.':['Переводной: пока ничего не побито, положи карту того же номинала, и отбиваться будет соперник.','Пераводны: пакуль нічога не пабіта, пакладзі карту таго ж наміналу, і адбівацца будзе сапернік.','Transfer: while nothing is beaten yet, play a card of the same rank and the next player must defend.'],
+'Хаос: козирна масть змінюється після кожного кону.':['Хаос: козырная масть меняется после каждого кона.','Хаос: козырная масць мяняецца пасля кожнага кону.','Chaos: the trump suit changes after every round.'],
+'Мова':['Язык','Мова','Language'],
+'Ти':['Ты','Ты','You'],'Бот «Глітч»':['Бот «Глитч»','Бот «Глітч»','Bot “Glitch”'],'Гравець {0}':['Игрок {0}','Гулец {0}','Player {0}'],
+'Передай телефон: Гравець {0}':['Передай телефон: Игрок {0}','Перадай тэлефон: Гулец {0}','Pass the phone: Player {0}'],
+'Гравців: {0}':['Игроков: {0}','Гульцоў: {0}','Players: {0}'],'Колода: {0}':['Колода: {0}','Калода: {0}','Deck: {0}'],
+'КОЗИР':['КОЗЫРЬ','КОЗЫР','TRUMP'],
+'вийшов':['вышел','выйшаў','out'],'бере':['берёт','бярэ','takes'],'відбивається':['отбивается','адбіваецца','defends'],'пас':['пас','пас','pass'],'ходить':['ходит','ходзіць','attacks'],
+'Карт: {0}':['Карт: {0}','Карт: {0}','Cards: {0}'],
+'Нічия. Система зависла.':['Ничья. Система зависла.','Нічыя. Сістэма завісла.','Draw. System froze.'],
+'Дурень: {0}':['Дурак: {0}','Дурань: {0}','The fool: {0}'],'ДУРЕНЬ! Цього разу ти.':['ДУРАК! В этот раз ты.','ДУРАНЬ! Гэтым разам ты.','You are the fool this time.'],
+'Ти не дурень! Дурень: {0}':['Ты не дурак! Дурак: {0}','Ты не дурань! Дурань: {0}','You are safe! The fool: {0}'],
+'Твій хід':['Твой ход','Твой ход','Your turn'],'Відбивайся!':['Отбивайся!','Адбівайся!','Defend!'],
+'Натисни карту на столі, щоб побити':['Нажми карту на столе, чтобы побить','Націсні карту на стале, каб пабіць','Tap a table card to beat it'],
+'Переведи хід':['Переведи ход','Перавядзі ход','Transfer the turn'],'Перевести':['Перевести','Перавесці','Transfer'],'Беру':['Беру','Бяру','Take'],
+'{0} бере: можеш підкинути':['{0} берёт: можешь подкинуть','{0} бярэ: можаш падкінуць','{0} is taking: you may throw in'],
+'Підкинь або пасуй':['Подкинь или пасуй','Падкінь або пасуй','Throw in or pass'],
+'Пас':['Пас','Пас','Pass'],'Віддати':['Отдать','Аддаць','Give'],'Бито':['Бито','Біта','Done'],
+'Ходить {0}':['Ходит {0}','Ходзіць {0}','{0} is attacking'],'{0}: бере карти':['{0}: берёт карты','{0}: бярэ карты','{0}: taking cards'],'{0}: відбивається':['{0}: отбивается','{0}: адбіваецца','{0}: defending'],
+'Чекаємо інших…':['Ждём остальных…','Чакаем іншых…','Waiting for others…'],'Кін завершується…':['Кон завершается…','Кон завяршаецца…','Round ending…'],
+'Ти забрав карти':['Ты забрал карты','Ты забраў карты','You took the cards'],'{0} забрав карти':['{0} забрал карты','{0} забраў карты','{0} took the cards'],
+'{0} вийшов, за нього грає бот':['{0} вышел, за него играет бот','{0} выйшаў, за яго гуляе бот','{0} left, a bot plays instead'],
+'Переведено!':['Переведено!','Пераведзена!','Transferred!'],'Бито!':['Бито!','Біта!','Beaten!'],
+'Надішли силку друзям і не закривай цю сторінку.':['Отправь ссылку друзьям и не закрывай эту страницу.','Дашлі спасылку сябрам і не зачыняй гэтую старонку.','Send the link to friends and keep this page open.'],
+'Гравців: {0} з 6. Чекай інших або починай.':['Игроков: {0} из 6. Жди остальных или начинай.','Гульцоў: {0} з 6. Чакай іншых або пачынай.','Players: {0} of 6. Wait for more or start.'],
+'Почати гру ({0})':['Начать игру ({0})','Пачаць гульню ({0})','Start game ({0})'],
+'Усі гравці вийшли.':['Все игроки вышли.','Усе гульцы выйшлі.','All players left.'],
+'Гра вже йде. Попроси почати нову.':['Игра уже идёт. Попроси начать новую.','Гульня ўжо ідзе. Папрасі пачаць новую.','A game is in progress. Ask for a new one.'],
+'За столом уже 6 гравців.':['За столом уже 6 игроков.','За сталом ужо 6 гульцоў.','The table is full (6 players).'],
+'Не вдалося завантажити мережу. Перевір інтернет і онови сторінку.':['Не удалось загрузить сеть. Проверь интернет и обнови страницу.','Не атрымалася загрузіць сетку. Правер інтэрнэт і абнаві старонку.','Network failed to load. Check your connection and reload.'],
+'Гру не знайдено. Попроси нову силку.':['Игра не найдена. Попроси новую ссылку.','Гульню не знойдзена. Папрасі новую спасылку.','Game not found. Ask for a new link.'],
+'Помилка зʼєднання: {0}':['Ошибка соединения: {0}','Памылка злучэння: {0}','Connection error: {0}'],
+'Створюю гру…':['Создаю игру…','Ствараю гульню…','Creating game…'],'Силку скопійовано.':['Ссылка скопирована.','Спасылка скапіравана.','Link copied.'],
+'Підключаюся…':['Подключаюсь…','Падключаюся…','Connecting…'],
+'Ти в грі! Гравців: {0}. Чекаємо, поки почнуть.':['Ты в игре! Игроков: {0}. Ждём начала.','Ты ў гульні! Гульцоў: {0}. Чакаем пачатку.','You are in! Players: {0}. Waiting for the start.'],
+'Звʼязок із грою перервано.':['Связь с игрой прервана.','Сувязь з гульнёй перарвана.','Connection to the game lost.']
+};
+const LANGS=['uk','ru','be','en'];
+let lang='uk';
+try{lang=localStorage.getItem('durak-lang')||navigator.language.slice(0,2)}catch{}
+if(!LANGS.includes(lang))lang='uk';
+const tr=(k,...a)=>{const s=lang==='uk'?k:DICT[k]?.[LANGS.indexOf(lang)-1]??k;return s.replace(/\{(\d)\}/g,(_,i)=>a[i])};
+// ---- збереження, звуки, анімація, емоції, статистика ----
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const PID=load('durak-id',null)||Math.random().toString(36).slice(2,12);save('durak-id',PID);
+const clean=v=>String(v??'').trim().slice(0,14);
+let myName=clean(load('durak-name','')),sound=load('durak-sound',true),audio=null;
+addEventListener('pointerdown',()=>{try{audio??=new AudioContext();audio.resume()}catch{}});
+function beep(notes,type='square'){
+  if(!sound||!audio||audio.state!=='running')return;
+  notes.forEach(([f,at,len,to])=>{
+    const o=audio.createOscillator(),g=audio.createGain(),t0=audio.currentTime+at;
+    o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+len);
+    g.gain.setValueAtTime(.07,t0);g.gain.exponentialRampToValueAtTime(.001,t0+len);
+    o.connect(g).connect(audio.destination);o.start(t0);o.stop(t0+len);
+  });
+}
+const SFX={
+  card:()=>beep([[900,0,.07,300]]),beat:()=>beep([[440,0,.09],[660,.08,.12]]),
+  take:()=>beep([[300,0,.35,60]],'sawtooth'),emo:()=>beep([[700,0,.08,1400]],'sine'),
+  win:()=>beep([[523,0,.15],[659,.14,.15],[784,.28,.15],[1047,.42,.4]]),
+  lose:()=>beep([[392,0,.25],[311,.24,.25],[196,.48,.6,90]],'sawtooth')
+};
+let shownTable=new Set(),shownHand=new Set(),lastNote='',lastOver=null;
+function effects(){
+  let fresh=false;
+  const mark=(box,seen,cls)=>{const now=new Set();for(const c of $(box).querySelectorAll('.card')){const k=c.getAttribute('aria-label');now.add(k);if(!seen.has(k)){c.classList.add(cls);if(box==='table')fresh=true}}return now};
+  shownTable=mark('table',shownTable,'fly');shownHand=mark('me',shownHand,'deal');
+  if(fresh)SFX.card();
+  const note=S.note+S.noteBy+S.deck.length;
+  if(note!==lastNote){
+    if(S.note==='take'){SFX.take();const f=el('div','flash');document.body.append(f);setTimeout(()=>f.remove(),600)}
+    else if(S.note==='Бито!')SFX.beat();
+    lastNote=note;
+  }
+  if(S.over!==lastOver){
+    if(S.over!==null){
+      const lost=mode!=='local'&&S.over===me;
+      if(S.over!=='draw')lost?SFX.lose():SFX.win();
+      if(mode!=='local'&&load('durak-last','')!==S.gid){
+        const st=load('durak-stats',{w:0,l:0,d:0});st[S.over==='draw'?'d':lost?'l':'w']++;save('durak-stats',st);save('durak-last',S.gid);
+      }
+    }
+    lastOver=S.over;
+  }
+}
+const showStats=()=>{const s=load('durak-stats',{w:0,l:0,d:0});$('stats').textContent=tr('Перемог: {0} · Дурнем: {1} · Нічиїх: {2}',s.w,s.l,s.d)};
+const EMO=['😂','😡','🔥','👍','😱'];
+function bubble(i,from){
+  if(!EMO[i]||screen!=='game')return;
+  const b=el('div','bubble',`${name(from)} ${EMO[i]}`);b.style.left=15+Math.random()*40+'%';
+  document.body.append(b);SFX.emo();setTimeout(()=>b.remove(),2200);
+}
+const $=i=>document.getElementById(i);
+let screen='menu',mode='bot',sel=null,me=0,timer=0,peer=null,guest=false,conns=[],hostConn=null;
 const body='<path d="M5 56c2-11 9-14 20-14s18 3 20 14z" fill="#2a2150" stroke="currentColor"/><path d="M19 44l6 8 6-8" fill="none" stroke="#fff"/>';
 const head='<path d="M15 20q0-11 10-11t10 11v9q-3 11-10 12-7-1-10-12z" fill="#c9d6f2"/>';
 const ART={
@@ -248,121 +444,255 @@ const face=(c,tag='div')=>{const e=document.createElement(tag);e.className=`card
     e.innerHTML=`<span>${R[c.r]} <small>${SUITS[c.s]}</small></span><svg viewBox="0 0 50 56" aria-hidden="true">${ART[c.r]}${pip}</svg>`;
   }
   e.setAttribute('aria-label',R[c.r]+SUITS[c.s]);return e};
+const MAX=6;
+const name=p=>mode==='net'&&p===me?tr('Ти'):mode==='bot'&&p===1?tr('Бот «Глітч»'):(mode==='net'&&S?.names[p])||tr('Гравець {0}',p+1);
 const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('acts').append(b)};
-function render(){
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e};
+function act(a){
+  if(mode==='net'&&guest){hostConn?.send({act:a});return}
+  apply(me,a);update();
+}
+function apply(p,a){ // перевірка і виконання ходу гравця p
+  if(!S||!actors().includes(p))return;
+  if(a.t==='play'){const c=S.hands[p].find(x=>x.s===a.c?.s&&x.r===a.c?.r);if(c)play(p,c,a.how,S.table[a.ti])}
+  else if(a.t==='take')take(p);
+  else if(a.t==='pass')pass(p);
+}
+function update(){push();render()}
+function schedule(){ // боти та автоматичне завершення кону
   clearTimeout(timer);
-  const curtain=screen==='game'&&S.mp&&!S.online&&S.over===null&&S.seen!==actor();
+  if(screen!=='game'||guest||!S||S.over!==null)return;
+  const a=actors();
+  if(!a.length){if(S.table.length)timer=setTimeout(()=>{endRound();update()},1300);return}
+  const bot=a.find(p=>S.bots[p]);
+  if(bot!==undefined)timer=setTimeout(()=>{botMove(bot);update()},900);
+}
+$('again').onclick=()=>$('new').click();
+$('endmenu').onclick=()=>document.querySelector('main .back-menu').click();
+function endScreen(won,sub,canRestart){ // won: true, false або null (нічия)
+  $('end').hidden=false;$('end').className=won===false?'lost':'';
+  $('endt').textContent=won===null?'DRAW':won?'I WON':'I LOST THE GAME';
+  $('ends').textContent=sub;$('again').hidden=!canRestart;
+}
+function render(){
+  $('end').hidden=true;showStats();
+  clearTimeout(timer);
+  const acting=screen==='game'&&S?actors():[];
+  const curtain=screen==='game'&&mode==='local'&&S.over===null&&acting.length>0&&S.seen!==acting[0];
   for(const id of['menu','settings','exit','lobby'])$(id).hidden=screen!==id;
   $('pass').hidden=!curtain;document.querySelector('main').hidden=screen!=='game'||curtain;
   if(screen!=='game')return;
-  if(curtain){sel=null;$('passt').textContent=`Передай телефон: Гравець ${actor()+1}`;$('me').replaceChildren();return}
-  me=S.online?(guest?1:0):S.mp?(S.over===null?actor():S.seen):0;
+  if(curtain){sel=null;$('passt').textContent=tr('Передай телефон: Гравець {0}',acting[0]+1);$('me').replaceChildren();return}
+  if(mode!=='net')me=mode==='local'?(S.seen??0):0;
+  const n=S.hands.length,canAct=acting.includes(me),foe=(me+1)%n;
+  if(sel&&!legal(me).includes(sel))sel=null;
   $('new').hidden=guest;
-    if(sel&&!legal(me).includes(sel))sel=null;
-  $('botn').textContent=`${S.online?'ДРУГ':S.mp?'ГРАВЕЦЬ '+(2-me):'БОТ «ГЛІТЧ»'}: ${S.hands[1-me].length}`;
-  $('deck').textContent=`Колода: ${S.deck.length}`;
-  $('trump').textContent=S.trump<0?'Без козиря':'КОЗИР ';
-  if(S.trump>=0){const t=document.createElement('b');t.className='tz s'+S.trump;t.textContent=(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump];$('trump').append(t)}
-  $('bot').replaceChildren(...S.hands[1-me].map(()=>Object.assign(document.createElement('div'),{className:'back'})));
-  $('table').replaceChildren(...S.table.map(p=>{const w=document.createElement('div');w.className='pair';const bottom=face(p.a);w.append(bottom);
+  $('botn').textContent=n===2?`${name(foe)}: ${S.hands[foe].length}`:tr('Гравців: {0}',n);
+  $('deck').textContent=tr('Колода: {0}',S.deck.length);
+  $('trump').textContent=S.trump<0?tr('Без козиря'):tr('КОЗИР')+' ';
+  if(S.trump>=0)$('trump').append(el('b','tz s'+S.trump,(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump]));
+  if(n===2)$('bot').replaceChildren(...S.hands[foe].map(()=>el('div','back')));
+  else $('bot').replaceChildren(...[...Array(n-1).keys()].map(k=>{
+    const p=(me+1+k)%n,cnt=S.hands[p].length;
+    const role=!cnt&&!S.deck.length?tr('вийшов'):p===S.def?tr(S.taking?'бере':'відбивається'):S.passed[p]?tr('пас'):p===S.att?tr('ходить'):'';
+    const d=el('div','foe'+(p===S.def?' def':acting.includes(p)?' on':''));
+    d.append(el('b','',name(p)+(S.bots[p]?' 🤖':'')),el('span','',tr('Карт: {0}',cnt)),el('small','',role));return d}));
+  $('table').replaceChildren(...S.table.map((p,ti)=>{const w=el('div','pair'),bottom=face(p.a);w.append(bottom);
     if(sel&&!p.d&&beats(sel,p.a)){bottom.classList.add('aim');bottom.setAttribute('role','button');bottom.tabIndex=0;
-      bottom.onclick=()=>{const c=sel;sel=null;act({t:'play',c,how:'beat',ti:S.table.indexOf(p)});render()};bottom.onkeydown=e=>{if(e.key==='Enter')bottom.onclick()}}if(p.d)w.append(face(p.d));return w}));
-  const ok=legal(me);
+      bottom.onclick=()=>{const c=sel;sel=null;act({t:'play',c,how:'beat',ti})};bottom.onkeydown=e=>{if(e.key==='Enter')bottom.onclick()}}
+    if(p.d)w.append(face(p.d));return w}));
+  const ok=canAct?legal(me):[];
   $('me').replaceChildren(...S.hands[me].slice().sort((a,b)=>(a.s===S.trump)-(b.s===S.trump)||a.r-b.r||a.s-b.s).map(c=>{
-    const e=face(c,'button');if(ok.includes(c)){e.classList.add('ok');if(c===sel)e.classList.add('sel');
+    const e=face(c,'button');
+    if(ok.includes(c)){e.classList.add('ok');if(c===sel)e.classList.add('sel');
       e.onclick=()=>{ // кілька варіантів — даємо обрати
-        if(S.att!==me&&targets(c).length+(canMove(c)?1:0)>1)sel=sel===c?null:c;else{sel=null;act({t:'play',c})}
-        render()}}else e.disabled=true;return e}));
+        if(S.table.length&&me===S.def&&targets(c).length+(canMove(c)?1:0)>1){sel=sel===c?null:c;render()}
+        else{sel=null;act({t:'play',c})}}}
+    else e.disabled=true;return e}));
   $('acts').replaceChildren();
+  $('emos').hidden=mode!=='net';effects();
   let m;
-  if(S.over!==null)m=S.over==='draw'?'Нічия. Система зависла.':S.online?(S.over===me?'ПЕРЕМОГА!':'ДУРЕНЬ! Друг переміг.'):S.mp?`Переміг Гравець ${S.over+1}!`:S.over===0?'ПЕРЕМОГА! Дурень — бот.':'ДУРЕНЬ! Бот зламав тебе.';
-  else if(S.online&&actor()!==me){m=S.taking?'Друг забирає…':'Хід друга…'}
-  else if(!S.mp&&actor()===1){m=S.taking?'Бот забирає…':'Бот думає…';timer=setTimeout(()=>{botMove(1);render()},800)}
-  else if(S.att===me){
-    if(!S.table.length)m='Твій хід';
-    else{m=S.taking?'Суперник бере — можеш підкинути':'Підкинь або завершуй';btn(S.taking?'Віддати':'Бито',()=>{act({t:'end'})})}
-  }else{m='Відбивайся!';
-    if(sel){m=targets(sel).length?'Натисни карту на столі, щоб побити':'';if(canMove(sel))btn('Перевести',()=>{const c=sel;sel=null;act({t:'play',c,how:'move'});render()})}
-    btn('Беру',()=>{sel=null;act({t:'take'})})}
-  $('msg').textContent=(S.mp&&!S.online&&S.over===null?`Гравець ${me+1} · `:'')+(S.note?`${S.note} · ${m}`:m);
+  if(S.over!==null){
+    m=S.over==='draw'?tr('Нічия. Система зависла.'):mode==='local'?tr('Дурень: {0}',name(S.over)):S.over===me?tr('ДУРЕНЬ! Цього разу ти.'):tr('Ти не дурень! Дурень: {0}',name(S.over));
+  }else if(canAct){
+    if(!S.table.length)m=tr('Твій хід');
+    else if(me===S.def){m=tr('Відбивайся!');
+      if(sel){m=tr(targets(sel).length?'Натисни карту на столі, щоб побити':'Переведи хід');if(canMove(sel))btn(tr('Перевести'),()=>{const c=sel;sel=null;act({t:'play',c,how:'move'})})}
+      btn(tr('Беру'),()=>{sel=null;act({t:'take'})})}
+    else{m=S.taking?tr('{0} бере: можеш підкинути',name(S.def)):tr('Підкинь або пасуй');btn(tr(n>2?'Пас':S.taking?'Віддати':'Бито'),()=>act({t:'pass'}))}
+  }else{
+    const who=name(S.def);
+    m=!S.table.length?tr('Ходить {0}',name(S.att)):S.taking?tr('{0}: бере карти',who):open()?tr('{0}: відбивається',who):tr(acting.length?'Чекаємо інших…':'Кін завершується…');
+  }
+  if(S.over!==null){
+    if(S.over==='draw')endScreen(null,'',!guest);
+    else if(mode==='local')endScreen(false,name(S.over),true);
+    else endScreen(S.over!==me,S.over===me?'':tr('Дурень: {0}',name(S.over)),!guest);
+  }
+  const note=S.note==='take'?(S.noteBy===me&&mode!=='local'?tr('Ти забрав карти'):tr('{0} забрав карти',name(S.noteBy))):S.note==='left'?tr('{0} вийшов, за нього грає бот',name(S.noteBy)):S.note==='back'?tr('{0} знову в грі',name(S.noteBy)):S.note&&tr(S.note);
+  $('msg').textContent=(mode==='local'&&S.over===null?name(me)+' · ':'')+(note?`${note} · ${m}`:m);
+  const fx={glitch:'ГЛІТЧ: карти мутували!',portal:'ПОРТАЛ: карти перемістились!',inv:'ІНВЕРСІЯ: молодші бʼють старші!',norm:'Порядок звичайний'}[S.fx];
+  if(fx&&S.over===null)$('msg').append(el('div','fx',tr(fx)));
+  schedule();
 }
-const KEYS=['type','deck','trump','bot'];
+
+// ---- меню ----
+const KEYS=['type','deck','trump','bot','cyber'];
+const HELP={type:{'pod':'Суперники підкидають карти тих номіналів, що вже на столі.','per':'Замість відбиватися можна покласти карту того ж номіналу і перевести хід на наступного.'},deck:{'24':'Від 9 до туза. Коротка й швидка партія.','36':'Від 6 до туза. Класика.','52':'Від 2 до туза. Довга партія.'},trump:{'std':'Козирна масть одна на всю партію. Козир бʼє будь-яку іншу масть.','chaos':'Після кожного кону козирем стає інша масть.','none':'Козирів немає: бити можна лише старшою картою тієї ж масті.'},bot:{'easy':'Ходить навмання. Для знайомства з грою.','mid':'Скидає молодші карти й береже козирі.','hard':'Ходить парами, щоб підкидати, і береже сильні карти.'},cyber:{'off':'Звичайні правила без сюрпризів.','glitch':'Після кону одна карта в кожного міняється на випадкову з колоди, поки колода не порожня.','inv':'Через кін усе навпаки: молодша карта бʼє старшу тієї ж масті.','portal':'Після кону кожен передає випадкову карту наступному гравцю, поки колода не порожня.'}};
+KEYS.forEach(k=>$('m-'+k).after(el('small','help')));
+const showHelp=()=>KEYS.forEach(k=>$('m-'+k).nextSibling.textContent=tr(HELP[k][CFG[k]]));
 const syncModes=()=>KEYS.forEach(k=>$('m-'+k).value=CFG[k]);
-KEYS.forEach(k=>$('m-'+k).onchange=e=>{CFG[k]=k==='deck'?+e.target.value:e.target.value});
-const fresh=mp=>{sel=null;deal();S.mp=mp;S.seen=null};
-const go=name=>{screen=name;sel=null;render();scrollTo(0,0)};
-const begin=mp=>{ // продовжуємо незакінчену партію з тими самими налаштуваннями
-  if(!S||S.over!==null||!!S.mp!==mp||KEYS.some(k=>S.cfg[k]!==CFG[k]))fresh(mp);
-  if(mp)S.seen=null;go('game')};
-$('go-play').onclick=()=>{drop();begin(false)};
+KEYS.forEach(k=>$('m-'+k).onchange=e=>{CFG[k]=k==='deck'?+e.target.value:e.target.value;showHelp()});
+const go=s=>{clearTimeout(timer);screen=s;sel=null;render();scrollTo(0,0)};
+let chosen='';
+function begin(m){ // незакінчену партію з тими самими налаштуваннями продовжуємо
+  const key=m+KEYS.map(k=>CFG[k]).join();
+  if(!S||S.over!==null||chosen!==key){chosen=key;mode=m;deal(2);S.bots=[false,m==='bot']}
+  mode=m;if(m==='local')S.seen=null;go('game');
+}
+$('go-play').onclick=()=>{drop();begin('bot')};
 $('go-mp').onclick=()=>go('lobby');
-$('local').onclick=()=>{drop();begin(true)};
+$('local').onclick=()=>{drop();begin('local')};
 $('go-set').onclick=()=>go('settings');
 $('go-exit').onclick=()=>go('exit');
-$('ready').onclick=()=>{S.seen=actor();render()};
-document.querySelectorAll('.back-menu').forEach(b=>b.onclick=()=>go('menu'));
-$('new').onclick=()=>{if(S.online){hostDeal()}else{fresh(!!S.mp);render()}};
-function start(d){if(d&&d.S&&d.S.cfg){S=d.S;CFG=d.CFG||{...S.cfg};screen=d.screen||'menu'}else deal();syncModes();render()}
-// ---- мережа: хост веде гру, гість надсилає лише свої дії ----
-let peer=null,conn=null,guest=false;
+$('ready').onclick=()=>{S.seen=actors()[0];render()};
+$('new').onclick=()=>{sel=null;if(mode==='net')startNet();else{deal(2);S.bots=[false,mode==='bot'];S.seen=null;render()}};
+document.querySelectorAll('.back-menu').forEach(b=>b.onclick=()=>{if(peer)drop();go('menu')});
+
+// ---- мережа: хост веде гру, гості надсилають лише свої дії ----
 const say=t=>$('net').textContent=t;
-function drop(){const p=peer;peer=conn=null;guest=false;p?.destroy();$('link').hidden=$('share').hidden=true;$('mk').hidden=false;say('');if(S?.online)S=null}
-function view(){ // друг не отримує чужих карт і колоди
+function drop(){
+  const p=peer;peer=hostConn=null;conns=[];guest=false;p?.destroy();
+  $('link').hidden=$('share').hidden=$('start').hidden=true;$('mk').hidden=false;say('');
+  if(mode==='net'){S=null;mode='bot'}
+}
+function view(seat){ // гість не бачить чужих карт і колоди
   const hide=a=>a.map(()=>({s:9,r:0}));
-  return{...S,deck:hide(S.deck),hands:[hide(S.hands[0]),S.hands[1]]};
+  return{...S,deck:hide(S.deck),hands:S.hands.map((h,p)=>p===seat?h:hide(h))};
 }
-function push(){if(conn?.open&&!guest&&S?.online)conn.send({state:view()})}
-function hostDeal(){fresh(true);S.online=true;screen='game';push();render()}
-function apply(p,a){ // перевірка і виконання ходу гравця p
-  if(S.over!==null||actor()!==p)return;
-  if(a.t==='play'){const c=S.hands[p].find(x=>x.s===a.c?.s&&x.r===a.c?.r);if(c)play(p,c,a.how,S.table[a.ti]&&!S.table[a.ti].d&&beats(c,S.table[a.ti].a)?S.table[a.ti]:null)}
-  else if(a.t==='take'&&p!==S.att&&!S.taking)take();
-  else if(a.t==='end'&&p===S.att&&S.table.length)endRound();
+function push(){if(mode==='net'&&!guest&&S)for(const c of conns)if(c.seat&&c.open)c.send({state:view(c.seat),seat:c.seat})}
+function lobbyInfo(){
+  const n=conns.length+1;
+  $('start').hidden=n<2;$('start').textContent=tr('Почати гру ({0})',n);
+  say(n<2?tr('Надішли силку друзям і не закривай цю сторінку.'):tr('Гравців: {0} з 6. Чекай інших або починай.',n));
+  for(const c of conns)if(c.open)c.send({lobby:n});
 }
-function act(a){
-  if(S.online&&guest){conn?.send({act:a});return}
-  apply(me,a);push();render();
+function startNet(){
+  conns=conns.filter(c=>c.open);
+  if(!conns.length){drop();go('lobby');say(tr('Усі гравці вийшли.'));return}
+  mode='net';me=0;sel=null;conns.forEach((c,i)=>c.seat=i+1);
+  deal(conns.length+1);screen='game';
+  S.names=[myName,...conns.map(c=>c.nick)];pids=[PID,...conns.map(c=>c.pid)];update();
 }
-function wire(c){
-  conn=c;
-  c.on('open',()=>{if(c===conn&&!guest)hostDeal()});
+let pids=[],retries=0;
+const reject=(c,why)=>{c.send({full:why});setTimeout(()=>c.close(),500)};
+function sendEmo(i,from){for(const c of conns)if(c.open)c.send({emo:i,from});bubble(i,from)}
+function hello(c,h){ // новий гравець або той, хто повертається
+  if(conns.includes(c))return;
+  c.pid=String(h?.id??'');c.nick=clean(h?.name);c.seen=Date.now();
+  if(screen==='game'&&S){
+    let seat=pids.findIndex((id,i)=>i&&id===c.pid&&S.bots[i]);
+    if(seat<0)seat=pids.findIndex((id,i)=>i&&id===c.pid);
+    if(seat<1)return reject(c,'Гра вже йде. Попроси почати нову.');
+    const old=conns.find(x=>x.seat===seat);conns=conns.filter(x=>x!==old);old?.close();
+    c.seat=seat;conns.push(c);S.bots[seat]=false;S.names[seat]=c.nick;S.note='back';S.noteBy=seat;update();return;
+  }
+  if(conns.length>=MAX-1)return reject(c,'За столом уже 6 гравців.');
+  conns.push(c);lobbyInfo();
+}
+function gone(c,note){ // за відсутнього грає бот
+  if(S&&c.seat&&!S.bots[c.seat]){S.bots[c.seat]=true;S.note=note;S.noteBy=c.seat;update()}
+}
+function hostWire(c){
   c.on('data',d=>{
-    if(c!==conn)return;
-    if(guest&&d.state){S=d.state;screen='game';sel=null;render()}
-    else if(!guest&&d.act&&S?.online){apply(1,d.act);push();render()}
+    if(d.hello)return hello(c,d.hello);
+    if(!conns.includes(c))return;
+    c.seen=Date.now();
+    if(screen!=='game'||!c.seat||!S)return;
+    if(S.bots[c.seat]){S.bots[c.seat]=false;S.note='back';S.noteBy=c.seat;update()}
+    if(d.act){apply(c.seat,d.act);update()}
+    else if(Number.isInteger(d.emo)&&EMO[d.emo]&&Date.now()-(c.emoAt||0)>900){c.emoAt=Date.now();sendEmo(d.emo,c.seat)}
   });
-  c.on('close',()=>{if(c!==conn)return;drop();go('lobby');say('Друг вийшов із гри.')});
+  c.on('close',()=>{
+    if(!conns.includes(c))return;
+    conns=conns.filter(x=>x!==c);
+    if(screen!=='game')lobbyInfo();else gone(c,'left');
+  });
 }
-function start_peer(onopen){
-  if(!window.Peer){say('Не вдалося завантажити мережу. Перевір інтернет і онови сторінку.');return}
+// хто давно мовчить (заблокував телефон, пропала мережа) — тимчасово замінюємо ботом
+setInterval(()=>{
+  if(guest){if(hostConn?.open)hostConn.send({ping:1});return}
+  if(mode==='net'&&screen==='game')for(const c of conns)if(Date.now()-c.seen>15000)gone(c,'left');
+},4000);
+function startPeer(onopen){
+  if(!window.Peer){say(tr('Не вдалося завантажити мережу. Перевір інтернет і онови сторінку.'));return}
   peer=new Peer();
   peer.on('open',onopen);
   peer.on('disconnected',()=>{if(peer&&!peer.destroyed)peer.reconnect()});
-  peer.on('error',e=>say(e.type==='peer-unavailable'?'Гру не знайдено. Попроси в друга нову силку.':'Помилка зʼєднання: '+e.type));
+  peer.on('error',e=>say(e.type==='peer-unavailable'?tr('Гру не знайдено. Попроси нову силку.'):tr('Помилка зʼєднання: {0}',e.type)));
 }
 $('mk').onclick=()=>{
-  drop();$('mk').hidden=true;say('Створюю гру…');
-  start_peer(id=>{
-    const u=location.href.split('#')[0]+'#room='+id;
-    $('link').value=u;$('link').hidden=$('share').hidden=false;
-    say('Надішли силку другу і не закривай цю сторінку. Гра почнеться, щойно він зайде.');
+  drop();$('mk').hidden=true;say(tr('Створюю гру…'));
+  startPeer(id=>{
+    $('link').value=location.href.split('#')[0]+'#room='+id;
+    $('link').hidden=$('share').hidden=false;lobbyInfo();
   });
-  peer?.on('connection',c=>{if(conn){c.on('open',()=>c.close());return}wire(c)});
+  peer?.on('connection',hostWire);
 };
+$('start').onclick=startNet;
 $('share').onclick=async()=>{
   const url=$('link').value;
-  try{if(navigator.share)await navigator.share({title:'Неон Дурак',url});else{await navigator.clipboard.writeText(url);say('Силку скопійовано.')}}
+  try{if(navigator.share)await navigator.share({title:'Дурак 2055',url});else{await navigator.clipboard.writeText(url);say(tr('Силку скопійовано.'))}}
   catch{$('link').select()}
 };
-document.querySelectorAll('.back-menu').forEach(b=>b.addEventListener('click',()=>{if(peer){drop();S=null}}));
-function join(){
+function join(again){
   const id=location.hash.match(/^#room=([\w-]+)/)?.[1];if(!id)return;
-  drop();guest=true;screen='lobby';render();$('mk').hidden=true;say('Підключаюся до друга…');
-  start_peer(()=>wire(peer.connect(id,{reliable:true})));
+  if(!again)retries=0;
+  const keep=again?S:null;
+  const p0=peer;peer=hostConn=null;p0?.destroy();guest=true;
+  if(!keep){go('lobby');$('mk').hidden=true;say(tr('Підключаюся…'))}
+  const retry=why=>{
+    if(!why&&retries<5){retries++;setTimeout(()=>{if(guest)join(true)},2000);return}
+    drop();go('lobby');say(tr(why||'Звʼязок із грою перервано.'));
+  };
+  startPeer(()=>{
+    const c=hostConn=peer.connect(id,{reliable:true});let reason='';
+    c.on('open',()=>{retries=0;c.send({hello:{id:PID,name:myName}})});
+    c.on('data',d=>{
+      if(c!==hostConn)return;
+      if(d.state){S=d.state;me=d.seat;mode='net';screen='game';render()}
+      else if(d.lobby)say(tr('Ти в грі! Гравців: {0}. Чекаємо, поки почнуть.',d.lobby));
+      else if(d.full)reason=d.full;
+      else if(d.emo!==undefined)bubble(d.emo,d.from);
+    });
+    c.on('close',()=>{if(c===hostConn)retry(reason)});
+  });
+  peer?.on('error',()=>{if(again&&guest&&!hostConn?.open)retry('')});
 }
-window.claude?.hot?.snapshot(()=>({S,CFG,screen}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-join();addEventListener('hashchange',join);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&guest&&hostConn&&!hostConn.open){retries=0;join(true)}});
+// ---- ім'я, звук, емоції ----
+$('nick').value=myName;
+$('nick').onchange=e=>{myName=clean(e.target.value);save('durak-name',myName)};
+const soundIcon=()=>$('snd').textContent=sound?'🔊':'🔇';
+$('snd').onclick=()=>{sound=!sound;save('durak-sound',sound);soundIcon()};soundIcon();
+EMO.forEach((e,i)=>{const b=el('button','',e);b.onclick=()=>{
+  if(b.disabled)return;
+  if(guest)hostConn?.send({emo:i});else sendEmo(i,0);
+  $('emos').querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(()=>$('emos').querySelectorAll('button').forEach(x=>x.disabled=false),1000);
+};$('emos').append(b)});
+// ---- мова ----
+const texts=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;
+ while((x=w.nextNode())){const k=x.nodeValue.trim();if(DICT[k]&&!x.parentElement.closest('script'))texts.push([x,k])}}
+function setLang(l){
+  lang=l;try{localStorage.setItem('durak-lang',l)}catch{}
+  document.documentElement.lang=l;$('lang').value=l;
+  for(const[x,k]of texts)x.nodeValue=tr(k);
+  document.querySelectorAll('.logo span').forEach(e=>e.dataset.t=e.textContent);
+  Object.assign(R,l==='en'?{11:'J',12:'Q',13:'K',14:'A'}:{11:'В',12:'Д',13:'К',14:'Т'});
+}
+$('lang').onchange=e=>{setLang(e.target.value);showHelp();$('nick').placeholder=tr('Твоє імʼя');render()};
+setLang(lang);syncModes();showHelp();$('nick').placeholder=tr('Твоє імʼя');render();join();addEventListener('hashchange',()=>join());
 </script>
 <script>
 (()=>{
