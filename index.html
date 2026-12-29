@@ -174,7 +174,7 @@ details{font-size:13px;color:#aab}
 <div id="acts"></div>
 <div id="emos" hidden></div>
 <div class="row" id="me" aria-label="Твої карти"></div>
-<details><summary>Правила та режими</summary>Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. У компанії відбивається гравець після того, хто ходить, а підкидати можуть усі інші. Хто залишився з картами, коли колода порожня, той дурень.<br>Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.<br>Хаос: козирна масть змінюється після кожного кону.<br>Глітч: після кону одна карта кожного мутує у випадкову з колоди.<br>Інверсія: через кін молодші карти бʼють старші.<br>Портал: після кону кожен передає випадкову карту наступному гравцю.</details>
+<details><summary>Правила та режими</summary>Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. У компанії відбивається гравець після того, хто ходить, а підкидати можуть усі інші. Хто залишився з картами, коли колода порожня, той дурень.<br>Переводний: поки нічого не побито, поклади карту того ж номіналу, і відбиватися буде суперник.<br>Хаос: козирна масть змінюється після кожного кону.<br>Глітч: після кону одна некозирна карта кожного мутує у випадкову з колоди.<br>Інверсія: всю партію молодші карти бʼють старші (2 найсильніша, туз найслабший).<br>Портал: після кону кожен сам вибирає карту і віддає наступному гравцю.</details>
 </main>
 <script id="engine">
 const SUITS=['♠','♥','♦','♣'],R={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'Т'};
@@ -186,9 +186,9 @@ function deal(n=2){
   for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
   const trumpCard=d[0],trump=cfg.trump==='none'?-1:trumpCard.s; // d[0] — нижня карта
   const hands=Array.from({length:n},()=>d.splice(-size,size));
-  let att=Math.random()*n|0,low=99;
-  hands.forEach((h,p)=>h.forEach(c=>{if(c.s===trump&&c.r<low){low=c.r;att=p}}));
-  S={size,cfg,deck:d,hands,trump,trumpCard,table:[],att,def:(att+1)%n,taking:false,passed:[],limit:6,over:null,note:'',noteBy:null,inv:false,fx:'',gid:Math.random().toString(36).slice(2),names:[],bots:hands.map(()=>false)};
+  const inv=cfg.cyber==='inv';let att=Math.random()*n|0,low=99;
+  hands.forEach((h,p)=>h.forEach(c=>{const v=inv?16-c.r:c.r;if(c.s===trump&&v<low){low=v;att=p}}));
+  S={size,cfg,deck:d,hands,trump,trumpCard,table:[],att,def:(att+1)%n,taking:false,passed:[],limit:6,over:null,note:'',noteBy:null,inv,fx:inv?'inv':'',gift:null,gid:Math.random().toString(36).slice(2),names:[],bots:hands.map(()=>false)};
 }
 const inGame=p=>S.deck.length>0||S.hands[p].length>0;
 function next(p){const n=S.hands.length;for(let k=1;k<=n;k++){const q=(p+k)%n;if(inGame(q))return q}return p}
@@ -202,6 +202,7 @@ function canMove(c){
 function legal(p){
   if(S.over!==null)return[];
   const h=S.hands[p];
+  if(S.gift)return S.gift[p]===null?h:[];
   if(!S.table.length)return p===S.att?h:[];
   const waiting=!S.taking&&!!open();
   if(p===S.def)return waiting?h.filter(c=>targets(c).length||canMove(c)):[];
@@ -211,12 +212,13 @@ function legal(p){
 }
 function actors(){ // хто зараз може діяти
   if(S.over!==null)return[];
+  if(S.gift)return S.hands.map((h,p)=>p).filter(p=>S.gift[p]===null);
   if(!S.table.length)return[S.att];
   if(!S.taking&&open())return[S.def];
   return S.hands.map((h,p)=>p).filter(p=>p!==S.def&&!S.passed[p]&&legal(p).length);
 }
 function play(p,c,how,target){
-  if(!legal(p).includes(c))return false;
+  if(S.gift||!legal(p).includes(c))return false;
   const def=S.table.length>0&&p===S.def,move=def&&(how==='move'||!targets(c).length);
   if(move&&!canMove(c))return false;
   const t=def&&!move?(target&&targets(c).includes(target)?target:targets(c).sort((x,y)=>y.a.r-x.a.r)[0]):null;
@@ -243,17 +245,25 @@ function endRound(){
   cyber();check();
 }
 function cyber(){ // кібер-режими спрацьовують після кожного кону
-  const m=S.cfg.cyber,rnd=a=>Math.random()*a|0;S.fx='';
-  if(m==='inv'){S.inv=!S.inv;S.fx=S.inv?'inv':'norm'}
+  const m=S.cfg.cyber,rnd=a=>Math.random()*a|0;S.fx=S.inv?'inv':'';
   if(!S.deck.length)return; // глітч і портал — лише поки є колода
   if(m==='glitch'&&S.deck.length>1){ // одна карта кожного міняється на випадкову з колоди
-    for(const h of S.hands)if(h.length){const i=rnd(h.length),j=1+rnd(S.deck.length-1);[h[i],S.deck[j]]=[S.deck[j],h[i]]}
-    S.fx='glitch';
+    for(const h of S.hands){
+      const plain=h.filter(c=>c.s!==S.trump);if(!plain.length)continue;
+      const i=h.indexOf(plain[rnd(plain.length)]),j=1+rnd(S.deck.length-1);[h[i],S.deck[j]]=[S.deck[j],h[i]];S.fx='glitch';
+    }
   }
   if(m==='portal'){ // кожен передає випадкову карту наступному
-    const given=S.hands.map(h=>h.length?h.splice(rnd(h.length),1)[0]:null);
-    given.forEach((c,p)=>{if(c)S.hands[next(p)].push(c)});S.fx='portal';
+    S.gift=S.hands.map(h=>h.length?null:false); // чекаємо, поки всі виберуть
   }
+}
+function give(p,c){
+  if(!S.gift||S.gift[p]!==null||!S.hands[p].includes(c))return;
+  S.gift[p]=c;
+  if(S.gift.includes(null))return;
+  const given=S.gift.map((g,p)=>g?S.hands[p].splice(S.hands[p].indexOf(g),1)[0]:null); // переміщуємо всі разом
+  given.forEach((g,p)=>{if(g)S.hands[next(p)].push(g)});
+  S.gift=null;S.fx='portal';
 }
 function check(){ // over = номер дурня або 'draw'
   if(S.deck.length||S.taking)return;
@@ -265,9 +275,10 @@ function botMove(p){
   const lvl=S.cfg.bot,cost=c=>(S.inv?16-c.r:c.r)+(c.s===S.trump?20:0);
   const opts=legal(p).slice().sort((x,y)=>cost(x)-cost(y));
   const rand=()=>opts[Math.random()*opts.length|0];
+  if(S.gift)return give(p,lvl==='easy'?rand():opts[0]);
   if(!S.table.length){
     let c=lvl==='easy'?rand():opts[0];
-    if(lvl==='hard'){const pair=opts.find(a=>a.s!==S.trump&&a.r<12&&opts.some(b=>b!==a&&b.r===a.r));if(pair)c=pair}
+    if(lvl==='hard'){const pair=opts.find(a=>a.s!==S.trump&&(S.inv?16-a.r:a.r)<12&&opts.some(b=>b!==a&&b.r===a.r));if(pair)c=pair}
     return void play(p,c);
   }
   if(p===S.def){
@@ -288,6 +299,9 @@ function botMove(p){
 <script>
 // переклади: ключ — український текст, порядок: ru, be, en
 const DICT={
+'ПОРТАЛ: вибери карту для гравця {0}':['ПОРТАЛ: выбери карту для игрока {0}','ПАРТАЛ: выберы карту для гульца {0}','PORTAL: pick a card for {0}'],
+'Віддати в портал':['Отдать в портал','Аддаць у партал','Send through portal'],
+'Чекаємо, поки всі виберуть карту…':['Ждём, пока все выберут карту…','Чакаем, пакуль усе выберуць карту…','Waiting for everyone to pick…'],
 'Суперники підкидають карти тих номіналів, що вже на столі.':['Соперники подкидывают карты тех номиналов, что уже на столе.','Сапернікі падкідваюць карты тых наміналаў, што ўжо на стале.','Attackers throw in ranks that are already on the table.'],
 'Замість відбиватися можна покласти карту того ж номіналу і перевести хід на наступного.':['Вместо защиты можно положить карту того же номинала и перевести ход на следующего.','Замест адбівацца можна пакласці карту таго ж наміналу і перавесці ход на наступнага.','Instead of defending, play the same rank and pass the attack to the next player.'],
 'Від 9 до туза. Коротка й швидка партія.':['От 9 до туза. Короткая и быстрая партия.','Ад 9 да туза. Кароткая і хуткая партыя.','9 to Ace. A short, fast game.'],
@@ -300,18 +314,18 @@ const DICT={
 'Скидає молодші карти й береже козирі.':['Сбрасывает младшие карты и бережёт козыри.','Скідвае малодшыя карты і беражэ козыры.','Sheds low cards and saves trumps.'],
 'Ходить парами, щоб підкидати, і береже сильні карти.':['Ходит парами, чтобы подкидывать, и бережёт сильные карты.','Ходзіць парамі, каб падкідваць, і беражэ моцныя карты.','Leads pairs to throw in more and keeps strong cards.'],
 'Звичайні правила без сюрпризів.':['Обычные правила без сюрпризов.','Звычайныя правілы без сюрпрызаў.','Normal rules, no surprises.'],
-'Після кону одна карта в кожного міняється на випадкову з колоди, поки колода не порожня.':['После кона одна карта у каждого меняется на случайную из колоды, пока колода не пуста.','Пасля кона адна карта ў кожнага мяняецца на выпадковую з калоды, пакуль калода не пустая.','After each round one of your cards is swapped with a random deck card while the deck lasts.'],
-'Через кін усе навпаки: молодша карта бʼє старшу тієї ж масті.':['Через кон всё наоборот: младшая карта бьёт старшую той же масти.','Праз кон усё наадварот: малодшая карта бʼе старэйшую той жа масці.','Every other round a lower card beats a higher one of the same suit.'],
-'Після кону кожен передає випадкову карту наступному гравцю, поки колода не порожня.':['После кона каждый передаёт случайную карту следующему игроку, пока колода не пуста.','Пасля кона кожны перадае выпадковую карту наступнаму гульцу, пакуль калода не пустая.','After each round everyone passes a random card to the next player while the deck lasts.'],
+'Після кону одна некозирна карта в кожного міняється на випадкову з колоди. Козирі не зникають.':['После кона одна некозырная карта у каждого меняется на случайную из колоды. Козыри не исчезают.','Пасля кона адна некозырная карта ў кожнага мяняецца на выпадковую з калоды. Козыры не знікаюць.','After each round one non-trump card is swapped with a random deck card. Trumps never vanish.'],
+'Уся партія навпаки: 2 найсильніша, туз найслабший.':['Вся партия наоборот: 2 самая сильная, туз самый слабый.','Уся партыя наадварот: 2 самая моцная, туз самы слабы.','The whole game is reversed: 2 is the strongest, Ace the weakest.'],
+'Після кону кожен сам вибирає карту і віддає наступному гравцю, поки колода не порожня.':['После кона каждый сам выбирает карту и отдаёт следующему игроку, пока колода не пуста.','Пасля кона кожны сам выбірае карту і аддае наступнаму гульцу, пакуль калода не пустая.','After each round everyone picks a card for the next player while the deck lasts.'],
 'Твоє імʼя':['Твоё имя','Тваё імя','Your name'],'Перемог: {0} · Дурнем: {1} · Нічиїх: {2}':['Побед: {0} · Дураком: {1} · Ничьих: {2}','Перамог: {0} · Дурнем: {1} · Нічыіх: {2}','Wins: {0} · Fool: {1} · Draws: {2}'],
 '{0} знову в грі':['{0} снова в игре','{0} зноў у гульні','{0} is back'],
 'Кібер-режим':['Кибер-режим','Кібер-рэжым','Cyber mode'],'Вимкнено':['Выключен','Выключаны','Off'],'Глітч':['Глитч','Глітч','Glitch'],'Інверсія':['Инверсия','Інверсія','Inversion'],'Портал':['Портал','Партал','Portal'],
-'Глітч: після кону одна карта кожного мутує у випадкову з колоди.':['Глитч: после кона одна карта каждого мутирует в случайную из колоды.','Глітч: пасля кона адна карта кожнага мутуе ў выпадковую з калоды.','Glitch: after each round one card of every player mutates into a random deck card.'],
-'Інверсія: через кін молодші карти бʼють старші.':['Инверсия: через кон младшие карты бьют старшие.','Інверсія: праз кон малодшыя карты бʼюць старэйшыя.','Inversion: every other round, lower cards beat higher ones.'],
-'Портал: після кону кожен передає випадкову карту наступному гравцю.':['Портал: после кона каждый передаёт случайную карту следующему игроку.','Партал: пасля кона кожны перадае выпадковую карту наступнаму гульцу.','Portal: after each round everyone passes a random card to the next player.'],
+'Глітч: після кону одна некозирна карта кожного мутує у випадкову з колоди.':['Глитч: после кона одна некозырная карта каждого мутирует в случайную из колоды.','Глітч: пасля кона адна некозырная карта кожнага мутуе ў выпадковую з калоды.','Glitch: after each round one non-trump card of every player mutates into a random deck card.'],
+'Інверсія: всю партію молодші карти бʼють старші (2 найсильніша, туз найслабший).':['Инверсия: всю партию младшие карты бьют старшие (2 самая сильная, туз самый слабый).','Інверсія: усю партыю малодшыя карты бʼюць старэйшыя (2 самая моцная, туз самы слабы).','Inversion: lower cards beat higher ones all game (2 strongest, Ace weakest).'],
+'Портал: після кону кожен сам вибирає карту і віддає наступному гравцю.':['Портал: после кона каждый сам выбирает карту и отдаёт следующему игроку.','Партал: пасля кона кожны сам выбірае карту і аддае наступнаму гульцу.','Portal: after each round everyone picks a card and gives it to the next player.'],
 'ГЛІТЧ: карти мутували!':['ГЛИТЧ: карты мутировали!','ГЛІТЧ: карты мутавалі!','GLITCH: cards mutated!'],
 'ПОРТАЛ: карти перемістились!':['ПОРТАЛ: карты переместились!','ПАРТАЛ: карты перамясціліся!','PORTAL: cards moved!'],
-'ІНВЕРСІЯ: молодші бʼють старші!':['ИНВЕРСИЯ: младшие бьют старшие!','ІНВЕРСІЯ: малодшыя бʼюць старэйшыя!','INVERSION: low beats high!'],
+'ІНВЕРСІЯ: 2 найсильніша, туз найслабший':['ИНВЕРСИЯ: 2 самая сильная, туз самый слабый','ІНВЕРСІЯ: 2 самая моцная, туз самы слабы','INVERSION: 2 is strongest, Ace weakest'],
 'Порядок звичайний':['Порядок обычный','Парадак звычайны','Normal order'],
 'НЕОН':['НЕОН','НЕОН','NEON'],'ДУРАК':['ДУРАК','ДУРАНЬ','DURAK'],
 'НЕОН ДУРАК':['НЕОН ДУРАК','НЕОН ДУРАНЬ','NEON DURAK'],
@@ -458,6 +472,7 @@ function apply(p,a){ // перевірка і виконання ходу гра
   if(a.t==='play'){const c=S.hands[p].find(x=>x.s===a.c?.s&&x.r===a.c?.r);if(c)play(p,c,a.how,S.table[a.ti])}
   else if(a.t==='take')take(p);
   else if(a.t==='pass')pass(p);
+  else if(a.t==='give'){const c=S.hands[p].find(x=>x.s===a.c?.s&&x.r===a.c?.r);if(c)give(p,c)}
 }
 function update(){push();render()}
 function schedule(){ // боти та автоматичне завершення кону
@@ -508,7 +523,8 @@ function render(){
     const e=face(c,'button');
     if(ok.includes(c)){e.classList.add('ok');if(c===sel)e.classList.add('sel');
       e.onclick=()=>{ // кілька варіантів — даємо обрати
-        if(S.table.length&&me===S.def&&targets(c).length+(canMove(c)?1:0)>1){sel=sel===c?null:c;render()}
+        if(S.gift){sel=sel===c?null:c;render()}
+        else if(S.table.length&&me===S.def&&targets(c).length+(canMove(c)?1:0)>1){sel=sel===c?null:c;render()}
         else{sel=null;act({t:'play',c})}}}
     else e.disabled=true;return e}));
   $('acts').replaceChildren();
@@ -516,6 +532,10 @@ function render(){
   let m;
   if(S.over!==null){
     m=S.over==='draw'?tr('Нічия. Система зависла.'):mode==='local'?tr('Дурень: {0}',name(S.over)):S.over===me?tr('ДУРЕНЬ! Цього разу ти.'):tr('Ти не дурень! Дурень: {0}',name(S.over));
+  }else if(S.gift){
+    const to=name(next(me));
+    if(canAct){m=tr('ПОРТАЛ: вибери карту для гравця {0}',to);if(sel)btn(tr('Віддати в портал'),()=>{const c=sel;sel=null;act({t:'give',c})})}
+    else m=tr('Чекаємо, поки всі виберуть карту…');
   }else if(canAct){
     if(!S.table.length)m=tr('Твій хід');
     else if(me===S.def){m=tr('Відбивайся!');
@@ -533,14 +553,14 @@ function render(){
   }
   const note=S.note==='take'?(S.noteBy===me&&mode!=='local'?tr('Ти забрав карти'):tr('{0} забрав карти',name(S.noteBy))):S.note==='left'?tr('{0} вийшов, за нього грає бот',name(S.noteBy)):S.note==='back'?tr('{0} знову в грі',name(S.noteBy)):S.note&&tr(S.note);
   $('msg').textContent=(mode==='local'&&S.over===null?name(me)+' · ':'')+(note?`${note} · ${m}`:m);
-  const fx={glitch:'ГЛІТЧ: карти мутували!',portal:'ПОРТАЛ: карти перемістились!',inv:'ІНВЕРСІЯ: молодші бʼють старші!',norm:'Порядок звичайний'}[S.fx];
+  const fx={glitch:'ГЛІТЧ: карти мутували!',portal:'ПОРТАЛ: карти перемістились!',inv:'ІНВЕРСІЯ: 2 найсильніша, туз найслабший',norm:'Порядок звичайний'}[S.fx];
   if(fx&&S.over===null)$('msg').append(el('div','fx',tr(fx)));
   schedule();
 }
 
 // ---- меню ----
 const KEYS=['type','deck','trump','bot','cyber'];
-const HELP={type:{'pod':'Суперники підкидають карти тих номіналів, що вже на столі.','per':'Замість відбиватися можна покласти карту того ж номіналу і перевести хід на наступного.'},deck:{'24':'Від 9 до туза. Коротка й швидка партія.','36':'Від 6 до туза. Класика.','52':'Від 2 до туза. Довга партія.'},trump:{'std':'Козирна масть одна на всю партію. Козир бʼє будь-яку іншу масть.','chaos':'Після кожного кону козирем стає інша масть.','none':'Козирів немає: бити можна лише старшою картою тієї ж масті.'},bot:{'easy':'Ходить навмання. Для знайомства з грою.','mid':'Скидає молодші карти й береже козирі.','hard':'Ходить парами, щоб підкидати, і береже сильні карти.'},cyber:{'off':'Звичайні правила без сюрпризів.','glitch':'Після кону одна карта в кожного міняється на випадкову з колоди, поки колода не порожня.','inv':'Через кін усе навпаки: молодша карта бʼє старшу тієї ж масті.','portal':'Після кону кожен передає випадкову карту наступному гравцю, поки колода не порожня.'}};
+const HELP={type:{'pod':'Суперники підкидають карти тих номіналів, що вже на столі.','per':'Замість відбиватися можна покласти карту того ж номіналу і перевести хід на наступного.'},deck:{'24':'Від 9 до туза. Коротка й швидка партія.','36':'Від 6 до туза. Класика.','52':'Від 2 до туза. Довга партія.'},trump:{'std':'Козирна масть одна на всю партію. Козир бʼє будь-яку іншу масть.','chaos':'Після кожного кону козирем стає інша масть.','none':'Козирів немає: бити можна лише старшою картою тієї ж масті.'},bot:{'easy':'Ходить навмання. Для знайомства з грою.','mid':'Скидає молодші карти й береже козирі.','hard':'Ходить парами, щоб підкидати, і береже сильні карти.'},cyber:{'off':'Звичайні правила без сюрпризів.','glitch':'Після кону одна некозирна карта в кожного міняється на випадкову з колоди. Козирі не зникають.','inv':'Уся партія навпаки: 2 найсильніша, туз найслабший.','portal':'Після кону кожен сам вибирає карту і віддає наступному гравцю, поки колода не порожня.'}};
 KEYS.forEach(k=>$('m-'+k).after(el('small','help')));
 const showHelp=()=>KEYS.forEach(k=>$('m-'+k).nextSibling.textContent=tr(HELP[k][CFG[k]]));
 const syncModes=()=>KEYS.forEach(k=>$('m-'+k).value=CFG[k]);
@@ -570,7 +590,7 @@ function drop(){
 }
 function view(seat){ // гість не бачить чужих карт і колоди
   const hide=a=>a.map(()=>({s:9,r:0}));
-  return{...S,deck:hide(S.deck),hands:S.hands.map((h,p)=>p===seat?h:hide(h))};
+  return{...S,deck:hide(S.deck),hands:S.hands.map((h,p)=>p===seat?h:hide(h)),gift:S.gift&&S.gift.map((g,p)=>p===seat?g:g&&true)};
 }
 function push(){if(mode==='net'&&!guest&&S)for(const c of conns)if(c.seat&&c.open)c.send({state:view(c.seat),seat:c.seat})}
 function lobbyInfo(){
