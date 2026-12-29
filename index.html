@@ -86,6 +86,7 @@ button.card.fig{padding:3px 4px}
 #stats{font-size:13px}
 .screen #modes .help{color:#e8f6ff;background:#07040fd0;padding:4px 6px;font-size:12px;line-height:1.35}
 .screen #modes{gap:10px}
+#bot.crowd .foe{min-width:66px;padding:2px 4px;font-size:11px}
 .foe{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:4px 8px;background:#0d0a1dd9;border:1px solid #ff2bd677;border-radius:8px;font-size:13px}
 .foe small{min-height:18px;color:var(--y)}.foe.on{border-color:var(--c);box-shadow:0 0 10px var(--c)}.foe.def{border-color:var(--y);box-shadow:0 0 10px var(--y)}
 #langbox{width:min(280px,100%);font-size:12px;color:var(--c);display:flex;flex-direction:column;text-align:left}
@@ -134,7 +135,7 @@ details{font-size:13px;color:#aab}
 <h3>МУЛЬТИПЛЕЄР</h3>
 <p id="net" aria-live="polite"></p>
 <input id="link" readonly hidden aria-label="Посилання для друга">
-<button id="mk">Грати з друзями по силці (2–6)</button>
+<button id="mk">Грати з друзями по силці (2–10)</button>
 <button id="share" hidden>Надіслати силку</button>
 <button id="start" hidden>Почати гру</button>
 <button id="local">Удвох на одному телефоні</button>
@@ -179,15 +180,15 @@ details{font-size:13px;color:#aab}
 const SUITS=['♠','♥','♦','♣'],R={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'В',12:'Д',13:'К',14:'Т'};
 let S,CFG={type:'pod',deck:52,trump:'std',bot:'mid',cyber:'off'};
 function deal(n=2){
-  const cfg={...CFG};if(n*6>cfg.deck)cfg.deck=n*6>36?52:36; // колоди має вистачити на всіх
+  const cfg={...CFG},size=n>8?5:6;if(n*size>cfg.deck)cfg.deck=n*size>36?52:36; // 9–10 гравців: по 5 карт // колоди має вистачити на всіх
   const d=[],min={24:9,36:6,52:2}[cfg.deck];
   for(let s=0;s<4;s++)for(let r=min;r<=14;r++)d.push({s,r});
   for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
   const trumpCard=d[0],trump=cfg.trump==='none'?-1:trumpCard.s; // d[0] — нижня карта
-  const hands=Array.from({length:n},()=>d.splice(-6,6));
+  const hands=Array.from({length:n},()=>d.splice(-size,size));
   let att=Math.random()*n|0,low=99;
   hands.forEach((h,p)=>h.forEach(c=>{if(c.s===trump&&c.r<low){low=c.r;att=p}}));
-  S={cfg,deck:d,hands,trump,trumpCard,table:[],att,def:(att+1)%n,taking:false,passed:[],limit:6,over:null,note:'',noteBy:null,inv:false,fx:'',gid:Math.random().toString(36).slice(2),names:[],bots:hands.map(()=>false)};
+  S={size,cfg,deck:d,hands,trump,trumpCard,table:[],att,def:(att+1)%n,taking:false,passed:[],limit:6,over:null,note:'',noteBy:null,inv:false,fx:'',gid:Math.random().toString(36).slice(2),names:[],bots:hands.map(()=>false)};
 }
 const inGame=p=>S.deck.length>0||S.hands[p].length>0;
 function next(p){const n=S.hands.length;for(let k=1;k<=n;k++){const q=(p+k)%n;if(inGame(q))return q}return p}
@@ -235,7 +236,7 @@ function endRound(){
   if(took)S.hands[d].push(...S.table.flatMap(x=>x.d?[x.a,x.d]:[x.a]));
   S.table=[];S.taking=false;S.passed=[];
   const order=[...Array(n).keys()].map(k=>(a+k)%n).filter(p=>p!==d).concat(d);
-  for(const p of order)while(S.hands[p].length<6&&S.deck.length)S.hands[p].push(S.deck.pop());
+  for(const p of order)while(S.hands[p].length<S.size&&S.deck.length)S.hands[p].push(S.deck.pop());
   if(S.cfg.trump==='chaos')S.trump=(S.trump+1+(Math.random()*3|0))%4;
   S.att=took?next(d):inGame(d)?d:next(d);S.def=next(S.att);
   S.note=took?'take':'Бито!';S.noteBy=took?d:null;
@@ -327,7 +328,7 @@ const DICT={
 'Суперник, не підглядай':['Соперник, не подглядывай','Сапернік, не падглядай','Opponent, no peeking'],
 'Показати карти':['Показать карты','Паказаць карты','Show cards'],'Меню':['Меню','Меню','Menu'],'Нова гра':['Новая игра','Новая гульня','New game'],
 'Надіслати силку':['Отправить ссылку','Даслаць спасылку','Send link'],
-'Грати з друзями по силці (2–6)':['Играть с друзьями по ссылке (2–6)','Гуляць з сябрамі па спасылцы (2–6)','Play with friends by link (2–6)'],
+'Грати з друзями по силці (2–10)':['Играть с друзьями по ссылке (2–10)','Гуляць з сябрамі па спасылцы (2–10)','Play with friends by link (2–10)'],
 'Удвох на одному телефоні':['Вдвоём на одном телефоне','Удваіх на адным тэлефоне','Two players, one phone'],
 'Правила та режими':['Правила и режимы','Правілы і рэжымы','Rules and modes'],
 'Бий карту старшою тієї ж масті або козирем. Підкидати можна лише ті номінали, що вже є на столі, не більше 6. У компанії відбивається гравець після того, хто ходить, а підкидати можуть усі інші. Хто залишився з картами, коли колода порожня, той дурень.':['Бей карту старшей той же масти или козырем. Подкидывать можно только те номиналы, что уже есть на столе, не больше 6. В компании отбивается игрок после того, кто ходит, а подкидывать могут все остальные. Кто остался с картами, когда колода пуста, тот дурак.','Бі карту старэйшай той жа масці або козырам. Падкідваць можна толькі тыя наміналы, што ўжо ёсць на стале, не больш за 6. У кампаніі адбіваецца гулец пасля таго, хто ходзіць, а падкідваць могуць усе астатнія. Хто застаўся з картамі, калі калода пустая, той дурань.','Beat a card with a higher one of the same suit or with a trump. You may only throw in ranks already on the table, up to 6. In a group, the player after the attacker defends and all others may throw in. Whoever still holds cards when the deck is empty is the fool.'],
@@ -355,11 +356,11 @@ const DICT={
 '{0} вийшов, за нього грає бот':['{0} вышел, за него играет бот','{0} выйшаў, за яго гуляе бот','{0} left, a bot plays instead'],
 'Переведено!':['Переведено!','Пераведзена!','Transferred!'],'Бито!':['Бито!','Біта!','Beaten!'],
 'Надішли силку друзям і не закривай цю сторінку.':['Отправь ссылку друзьям и не закрывай эту страницу.','Дашлі спасылку сябрам і не зачыняй гэтую старонку.','Send the link to friends and keep this page open.'],
-'Гравців: {0} з 6. Чекай інших або починай.':['Игроков: {0} из 6. Жди остальных или начинай.','Гульцоў: {0} з 6. Чакай іншых або пачынай.','Players: {0} of 6. Wait for more or start.'],
+'Гравців: {0} з 10. Чекай інших або починай.':['Игроков: {0} из 10. Жди остальных или начинай.','Гульцоў: {0} з 10. Чакай іншых або пачынай.','Players: {0} of 10. Wait for more or start.'],
 'Почати гру ({0})':['Начать игру ({0})','Пачаць гульню ({0})','Start game ({0})'],
 'Усі гравці вийшли.':['Все игроки вышли.','Усе гульцы выйшлі.','All players left.'],
 'Гра вже йде. Попроси почати нову.':['Игра уже идёт. Попроси начать новую.','Гульня ўжо ідзе. Папрасі пачаць новую.','A game is in progress. Ask for a new one.'],
-'За столом уже 6 гравців.':['За столом уже 6 игроков.','За сталом ужо 6 гульцоў.','The table is full (6 players).'],
+'За столом уже 10 гравців.':['За столом уже 10 игроков.','За сталом ужо 10 гульцоў.','The table is full (10 players).'],
 'Не вдалося завантажити мережу. Перевір інтернет і онови сторінку.':['Не удалось загрузить сеть. Проверь интернет и обнови страницу.','Не атрымалася загрузіць сетку. Правер інтэрнэт і абнаві старонку.','Network failed to load. Check your connection and reload.'],
 'Гру не знайдено. Попроси нову силку.':['Игра не найдена. Попроси новую ссылку.','Гульню не знойдзена. Папрасі новую спасылку.','Game not found. Ask for a new link.'],
 'Помилка зʼєднання: {0}':['Ошибка соединения: {0}','Памылка злучэння: {0}','Connection error: {0}'],
@@ -444,7 +445,7 @@ const face=(c,tag='div')=>{const e=document.createElement(tag);e.className=`card
     e.innerHTML=`<span>${R[c.r]} <small>${SUITS[c.s]}</small></span><svg viewBox="0 0 50 56" aria-hidden="true">${ART[c.r]}${pip}</svg>`;
   }
   e.setAttribute('aria-label',R[c.r]+SUITS[c.s]);return e};
-const MAX=6;
+const MAX=10;
 const name=p=>mode==='net'&&p===me?tr('Ти'):mode==='bot'&&p===1?tr('Бот «Глітч»'):(mode==='net'&&S?.names[p])||tr('Гравець {0}',p+1);
 const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('acts').append(b)};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -491,6 +492,7 @@ function render(){
   $('deck').textContent=tr('Колода: {0}',S.deck.length);
   $('trump').textContent=S.trump<0?tr('Без козиря'):tr('КОЗИР')+' ';
   if(S.trump>=0)$('trump').append(el('b','tz s'+S.trump,(S.deck.length&&S.cfg.trump==='std'?R[S.trumpCard.r]:'')+SUITS[S.trump]));
+  $('bot').classList.toggle('crowd',n>6);
   if(n===2)$('bot').replaceChildren(...S.hands[foe].map(()=>el('div','back')));
   else $('bot').replaceChildren(...[...Array(n-1).keys()].map(k=>{
     const p=(me+1+k)%n,cnt=S.hands[p].length;
@@ -574,7 +576,7 @@ function push(){if(mode==='net'&&!guest&&S)for(const c of conns)if(c.seat&&c.ope
 function lobbyInfo(){
   const n=conns.length+1;
   $('start').hidden=n<2;$('start').textContent=tr('Почати гру ({0})',n);
-  say(n<2?tr('Надішли силку друзям і не закривай цю сторінку.'):tr('Гравців: {0} з 6. Чекай інших або починай.',n));
+  say(n<2?tr('Надішли силку друзям і не закривай цю сторінку.'):tr('Гравців: {0} з 10. Чекай інших або починай.',n));
   for(const c of conns)if(c.open)c.send({lobby:n});
 }
 function startNet(){
@@ -597,7 +599,7 @@ function hello(c,h){ // новий гравець або той, хто пове
     const old=conns.find(x=>x.seat===seat);conns=conns.filter(x=>x!==old);old?.close();
     c.seat=seat;conns.push(c);S.bots[seat]=false;S.names[seat]=c.nick;S.note='back';S.noteBy=seat;update();return;
   }
-  if(conns.length>=MAX-1)return reject(c,'За столом уже 6 гравців.');
+  if(conns.length>=MAX-1)return reject(c,'За столом уже 10 гравців.');
   conns.push(c);lobbyInfo();
 }
 function gone(c,note){ // за відсутнього грає бот
